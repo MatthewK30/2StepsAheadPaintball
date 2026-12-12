@@ -21,16 +21,9 @@ app.get('/', (req, res) => {
 const rooms = {}
 
 const skins = [
-  { id: 'skin1', file: 'IMG_3472.PNG', name: 'D Ohmie' },
-  { id: 'skin2', file: 'IMG_7865.PNG', name: 'Freaky Indian' },
-  { id: 'skin3', file: 'IMG_7866.PNG', name: 'Yam Guy' },
-  { id: 'skin4', file: 'IMG_7868.PNG', name: 'Sleepy Ogre' },
-  { id: 'skin5', file: 'IMG_7869.PNG', name: 'Sexy Ogre' },
-  { id: 'skin6', file: 'IMG_7870.PNG', name: 'Yam ahh' },
-  { id: 'skin7', file: 'IMG_7871.PNG', name: 'AD pizza man' },
-  { id: 'skin8', file: 'IMG_7872.PNG', name: 'Afro Mf' },
-  { id: 'skin9', file: 'IMG_7873.PNG', name: 'DubC' },
-  { id: 'skin10', file: 'IMG_7874.PNG', name: 'Cool Matt' }
+  { id: 'ghost', file: 'ghost.png', name: 'Ghost' },
+  { id: 'caine', file: 'caine.png', name: 'Caine' },
+  { id: 'jungle', file: 'jungle.png', name: 'Jungle Fog' }
 ]
 
 function generateCode() {

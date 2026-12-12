@@ -1692,9 +1692,9 @@
         <div class="heroAvatarRing">
           <div class="heroAvatarRingDecor"></div>
           <div class="heroAvatarRingDecor2"></div>
-          <img id="carouselImg" class="heroAvatarImg" src="skins/IMG_3472.PNG" alt="Selected skin" draggable="false">
+          <img id="carouselImg" class="heroAvatarImg" src="skins/ghost.png" alt="Selected skin" draggable="false">
         </div>
-        <div class="heroAvatarName" id="carouselName">D Ohmie</div>
+        <div class="heroAvatarName" id="carouselName">Ghost</div>
       </div>
 
       <div class="heroMeta">
@@ -1708,8 +1708,8 @@
             <span class="statLabel">Maps</span>
           </div>
           <div class="statItem">
-            <span class="statNum"><span class="countup" data-target="10">0</span></span>
-            <span class="statLabel">Skins</span>
+            <span class="statNum"><span class="countup" data-target="3">0</span></span>
+            <span class="statLabel">Operators</span>
           </div>
           <div class="statItem">
             <span class="statNum"><span class="countup" data-target="3">0</span></span>
@@ -1750,9 +1750,9 @@
           <button class="configCard" id="configCharCard" type="button" aria-label="Select Character">
             <div class="configCardLabel">Character</div>
             <div class="configCardCharRow">
-              <img id="configCharAvatar" class="configCardAvatar" src="skins/IMG_3472.PNG" alt="Character">
+              <img id="configCharAvatar" class="configCardAvatar" src="skins/ghost.png" alt="Character">
               <div>
-                <div class="configCardValue" id="configCharName">D Ohmie</div>
+                <div class="configCardValue" id="configCharName">Ghost</div>
                 <div class="configCardSub">Tap to change</div>
               </div>
             </div>
@@ -1906,8 +1906,8 @@
         <h2 class="subViewTitle">Select Character</h2>
         <div class="charSelectLayout">
           <div class="charPreview">
-            <img id="charPreviewImg" class="charPreviewImg" src="skins/IMG_3472.PNG" alt="Selected character">
-            <div class="charPreviewName" id="charPreviewName">D Ohmie</div>
+            <img id="charPreviewImg" class="charPreviewImg" src="skins/ghost.png" alt="Selected character">
+            <div class="charPreviewName" id="charPreviewName">Ghost</div>
           </div>
           <div class="skinGrid" id="skinPickerGrid"></div>
         </div>
@@ -2313,16 +2313,9 @@
        SKIN CAROUSEL + PICKER
     ══════════════════════════════════════ */
     const SKINS = [
-      { id: 'skin1',  file: 'IMG_3472.PNG', name: 'D Ohmie',        facePos: 'center 28%' },
-      { id: 'skin2',  file: 'IMG_7865.PNG', name: 'Freaky Indian',  facePos: 'center 38%' },
-      { id: 'skin3',  file: 'IMG_7866.PNG', name: 'Yam Guy',        facePos: 'center 52%' },
-      { id: 'skin4',  file: 'IMG_7868.PNG', name: 'Sleepy Ogre',    facePos: 'center 42%' },
-      { id: 'skin5',  file: 'IMG_7869.PNG', name: 'Sexy Ogre',      facePos: 'center 40%' },
-      { id: 'skin6',  file: 'IMG_7870.PNG', name: 'Yam ahh',        facePos: 'center 32%' },
-      { id: 'skin7',  file: 'IMG_7871.PNG', name: 'AD pizza man',   facePos: 'center 30%' },
-      { id: 'skin8',  file: 'IMG_7872.PNG', name: 'Afro Mf',        facePos: 'center 58%' },
-      { id: 'skin9',  file: 'IMG_7873.PNG', name: 'DubC',           facePos: 'center 40%' },
-      { id: 'skin10', file: 'IMG_7874.PNG', name: 'Cool Matt',      facePos: 'center 36%' }
+      { id: 'ghost',  file: 'ghost.png',  name: 'Ghost',      facePos: 'center 40%' },
+      { id: 'caine',  file: 'caine.png',  name: 'Caine',      facePos: 'center 40%' },
+      { id: 'jungle', file: 'jungle.png', name: 'Jungle Fog', facePos: 'center 40%' }
     ];
     const DEFAULT_SKIN = SKINS[0];
 
@@ -3143,5 +3136,7 @@
   })();
 
   </script>
+  <div class="modelCredits">3D models: "Ghost Standard Character", "Caine Traveler Trail Blazer", "Jungle Fog Character" by <a href="https://sketchfab.com/FoFLaFe" target="_blank" rel="noopener">FoFLaFe</a> · "Paintball Gun" by <a href="https://sketchfab.com/miraclejudy3" target="_blank" rel="noopener">miraclejudy3</a> · <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></div>
+  <style>.modelCredits{position:fixed;left:10px;bottom:6px;z-index:5;font:10px/1.3 system-ui,sans-serif;color:rgba(255,255,255,.38);pointer-events:auto;max-width:70vw}.modelCredits a{color:inherit}</style>
 </body>
 </html>

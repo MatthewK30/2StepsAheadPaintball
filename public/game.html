@@ -1328,14 +1328,14 @@
 
     .skinGrid {
       display: grid;
-      grid-template-columns: repeat(5, 180px);
-      gap: 16px;
+      grid-template-columns: repeat(3, 200px);
+      gap: 20px;
       justify-content: center;
     }
 
     .skinCard {
-      width: 180px;
-      height: 240px;
+      width: 200px;
+      height: 280px;
       padding: 0;
       display: grid;
       grid-template-rows: 168px 1fr;
@@ -1362,8 +1362,8 @@
     }
 
     .skinPreview {
-      width: 180px;
-      height: 168px;
+      width: 200px;
+      height: 230px;
       background:
         radial-gradient(circle at 50% 38%, rgba(204,21,21,0.18), transparent 48%),
         linear-gradient(180deg, rgba(255,255,255,0.055), rgba(0,0,0,0.36));
@@ -2290,49 +2290,21 @@
         <div class="skinSelectSubtitle">CHOOSE YOUR FIGHTER</div>
       </div>
       <div id="skinGrid" class="skinGrid" aria-label="Operator skins">
-        <button class="skinCard selected" data-skin="skin1" type="button">
-          <canvas class="skinPreview" width="180" height="168" data-skin-preview="skin1" aria-hidden="true"></canvas>
-          <span class="skinCardName">D Ohmie</span>
+        <button class="skinCard selected" data-skin="ghost" type="button">
+          <canvas class="skinPreview" width="180" height="168" data-skin-preview="ghost" aria-hidden="true"></canvas>
+          <span class="skinCardName">Ghost</span>
         </button>
-        <button class="skinCard" data-skin="skin2" type="button">
-          <canvas class="skinPreview" width="180" height="168" data-skin-preview="skin2" aria-hidden="true"></canvas>
-          <span class="skinCardName">Freaky Indian</span>
+        <button class="skinCard" data-skin="caine" type="button">
+          <canvas class="skinPreview" width="180" height="168" data-skin-preview="caine" aria-hidden="true"></canvas>
+          <span class="skinCardName">Caine</span>
         </button>
-        <button class="skinCard" data-skin="skin3" type="button">
-          <canvas class="skinPreview" width="180" height="168" data-skin-preview="skin3" aria-hidden="true"></canvas>
-          <span class="skinCardName">Yam Guy</span>
-        </button>
-        <button class="skinCard" data-skin="skin4" type="button">
-          <canvas class="skinPreview" width="180" height="168" data-skin-preview="skin4" aria-hidden="true"></canvas>
-          <span class="skinCardName">Sleepy Ogre</span>
-        </button>
-        <button class="skinCard" data-skin="skin5" type="button">
-          <canvas class="skinPreview" width="180" height="168" data-skin-preview="skin5" aria-hidden="true"></canvas>
-          <span class="skinCardName">Sexy Ogre</span>
-        </button>
-        <button class="skinCard" data-skin="skin6" type="button">
-          <canvas class="skinPreview" width="180" height="168" data-skin-preview="skin6" aria-hidden="true"></canvas>
-          <span class="skinCardName">Yam ahh</span>
-        </button>
-        <button class="skinCard" data-skin="skin7" type="button">
-          <canvas class="skinPreview" width="180" height="168" data-skin-preview="skin7" aria-hidden="true"></canvas>
-          <span class="skinCardName">AD pizza man</span>
-        </button>
-        <button class="skinCard" data-skin="skin8" type="button">
-          <canvas class="skinPreview" width="180" height="168" data-skin-preview="skin8" aria-hidden="true"></canvas>
-          <span class="skinCardName">Afro Mf</span>
-        </button>
-        <button class="skinCard" data-skin="skin9" type="button">
-          <canvas class="skinPreview" width="180" height="168" data-skin-preview="skin9" aria-hidden="true"></canvas>
-          <span class="skinCardName">DubC</span>
-        </button>
-        <button class="skinCard" data-skin="skin10" type="button">
-          <canvas class="skinPreview" width="180" height="168" data-skin-preview="skin10" aria-hidden="true"></canvas>
-          <span class="skinCardName">Cool Matt</span>
+        <button class="skinCard" data-skin="jungle" type="button">
+          <canvas class="skinPreview" width="180" height="168" data-skin-preview="jungle" aria-hidden="true"></canvas>
+          <span class="skinCardName">Jungle Fog</span>
         </button>
       </div>
       <div class="skinSelectFooter">
-        <div id="selectedSkinName">D OHMIE</div>
+        <div id="selectedSkinName">GHOST</div>
         <button id="skinLockBtn" type="button">LOCK IN</button>
       </div>
     </div>
@@ -2496,6 +2468,11 @@
     const DEFAULT_ARENA_BOUNDS = Object.freeze({ halfX: ARENA_HALF_X, halfZ: ARENA_HALF_Z });
     const BEACH_MANSION_BOUNDS = Object.freeze({ halfX: 40, halfZ: 30 });
     const MAX_WALKABLE_STEP = 0.95;
+    const PLAYER_GRAVITY = 24;
+    const JUMP_VELOCITY = 5.8;
+    const STEP_DOWN_SNAP = 0.45;
+    const AIR_ACCELERATION = 5;
+    const COLLISION_SUBSTEP = 0.15;
     const WALK_SPEED = 6.5;
     const SPRINT_MULTIPLIER = 1.5;
     const CROUCH_SPEED = 3.6;
@@ -2589,16 +2566,9 @@
       ? 'http://localhost:3000'
       : 'https://two-steps-ahead-paintball.onrender.com';
     const SKINS = Object.freeze([
-      { id: 'skin1', file: 'IMG_3472.PNG', name: 'D Ohmie' },
-      { id: 'skin2', file: 'IMG_7865.PNG', name: 'Freaky Indian' },
-      { id: 'skin3', file: 'IMG_7866.PNG', name: 'Yam Guy' },
-      { id: 'skin4', file: 'IMG_7868.PNG', name: 'Sleepy Ogre' },
-      { id: 'skin5', file: 'IMG_7869.PNG', name: 'Sexy Ogre' },
-      { id: 'skin6', file: 'IMG_7870.PNG', name: 'Yam ahh' },
-      { id: 'skin7', file: 'IMG_7871.PNG', name: 'AD pizza man' },
-      { id: 'skin8', file: 'IMG_7872.PNG', name: 'Afro Mf' },
-      { id: 'skin9', file: 'IMG_7873.PNG', name: 'DubC' },
-      { id: 'skin10', file: 'IMG_7874.PNG', name: 'Cool Matt' }
+      { id: 'ghost', file: 'ghost.png', model: 'ghost.glb', name: 'Ghost' },
+      { id: 'caine', file: 'caine.png', model: 'caine.glb', name: 'Caine' },
+      { id: 'jungle', file: 'jungle.png', model: 'jungle.glb', name: 'Jungle Fog' }
     ]);
     const SEARCH_DESTROY_SITES = Object.freeze({
       speedball: {
@@ -2627,6 +2597,355 @@
       }
     });
     const DEFAULT_SKIN = SKINS[0];
+
+    // ===== 3D character + marker models (glTF, loaded at runtime) =====
+    // Models are rigged in Blender with a simple skeleton; the existing procedural
+    // pivots (leftUpperArm, rightThigh, ...) still drive the animation and the
+    // skeleton copies their rotations every frame (syncAllCharacterRigs).
+    const MODEL_BASE = '/models/';
+    const GUN_MODEL_FILE = 'gun.glb';
+    const FP_GUN = { scale: 1.2, x: -0.167, y: -0.09, z: -0.02, tipX: -0.167, tipY: 0.312, tipZ: -0.47 };
+    const GLTF_LOADER_URL = 'https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/loaders/GLTFLoader.js';
+    let gltfLoaderPromise = null;
+    const modelAssetCache = new Map();
+    const activeCharacterRigs = new Set();
+    const RIG_LIMB_DEFS = {
+      upperarm_l: { child: 'forearm_l', chain: ['leftUpperArm'] },
+      forearm_l: { child: 'hand_l', chain: ['leftUpperArm', 'leftForeArm'] },
+      upperarm_r: { child: 'forearm_r', chain: ['rightUpperArm'] },
+      forearm_r: { child: 'hand_r', chain: ['rightUpperArm', 'rightForeArm'] },
+      thigh_l: { child: 'shin_l', chain: ['leftThigh'] },
+      shin_l: { child: 'foot_l', chain: ['leftThigh', 'leftShin'] },
+      thigh_r: { child: 'shin_r', chain: ['rightThigh'] },
+      shin_r: { child: 'foot_r', chain: ['rightThigh', 'rightShin'] }
+    };
+    const RIG_DOWN = new THREE.Vector3(0, -1, 0);
+    const RIG_Z = new THREE.Vector3(0, 0, 1);
+    // Bring the hands in toward the marker as the arm comes up to aim.
+    const RIG_AIM_TUCK = { leftUpperArm: 0.5, rightUpperArm: -0.28 };
+
+    function getGltfLoader() {
+      if (!gltfLoaderPromise) gltfLoaderPromise = import(GLTF_LOADER_URL).then((m) => new m.GLTFLoader());
+      return gltfLoaderPromise;
+    }
+
+    // The loader runs on the ES-module copy of three; rebuild everything with the
+    // global THREE this file uses so the renderer only ever sees one copy.
+    function toLocalTexture(src, srgb, ctx) {
+      if (!src) return null;
+      if (ctx.tex.has(src)) return ctx.tex.get(src);
+      const t = new THREE.Texture(src.image);
+      t.flipY = false;
+      t.wrapS = src.wrapS;
+      t.wrapT = src.wrapT;
+      t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+      t.anisotropy = 4;
+      t.needsUpdate = true;
+      ctx.tex.set(src, t);
+      return t;
+    }
+
+    function toLocalMaterial(src, ctx) {
+      if (Array.isArray(src)) return src.map((m) => toLocalMaterial(m, ctx));
+      if (ctx.mat.has(src)) return ctx.mat.get(src);
+      const m = new THREE.MeshStandardMaterial({
+        color: new THREE.Color().copy(src.color || new THREE.Color(0xffffff)),
+        map: toLocalTexture(src.map, true, ctx),
+        normalMap: toLocalTexture(src.normalMap, false, ctx),
+        roughnessMap: toLocalTexture(src.roughnessMap, false, ctx),
+        metalnessMap: toLocalTexture(src.metalnessMap, false, ctx),
+        emissiveMap: toLocalTexture(src.emissiveMap, true, ctx),
+        emissive: new THREE.Color().copy(src.emissive || new THREE.Color(0)),
+        roughness: Number.isFinite(src.roughness) ? Math.max(0.35, src.roughness) : 0.8,
+        metalness: Number.isFinite(src.metalness) ? src.metalness : 0,
+        transparent: !!src.transparent,
+        opacity: Number.isFinite(src.opacity) ? src.opacity : 1,
+        alphaTest: src.alphaTest || 0,
+        side: src.side,
+        envMap: typeof environmentMap !== 'undefined' ? environmentMap : null,
+        envMapIntensity: 0.6
+      });
+      ctx.mat.set(src, m);
+      return m;
+    }
+
+    function toLocalGeometry(src) {
+      const g = new THREE.BufferGeometry();
+      for (const name in src.attributes) {
+        const a = src.attributes[name];
+        if (a.isInterleavedBufferAttribute) {
+          const arr = new Float32Array(a.count * a.itemSize);
+          const get = [a.getX, a.getY, a.getZ, a.getW];
+          for (let i = 0; i < a.count; i++) for (let k = 0; k < a.itemSize; k++) arr[i * a.itemSize + k] = get[k].call(a, i);
+          g.setAttribute(name, new THREE.BufferAttribute(arr, a.itemSize));
+        } else {
+          g.setAttribute(name, new THREE.BufferAttribute(a.array, a.itemSize, a.normalized));
+        }
+      }
+      if (src.index) g.setIndex(new THREE.BufferAttribute(src.index.array, 1));
+      src.groups.forEach((gr) => g.addGroup(gr.start, gr.count, gr.materialIndex));
+      g.computeBoundingSphere();
+      return g;
+    }
+
+    function toLocalNode(src, ctx) {
+      let dst;
+      if (src.isSkinnedMesh) dst = new THREE.SkinnedMesh(toLocalGeometry(src.geometry), toLocalMaterial(src.material, ctx));
+      else if (src.isMesh) dst = new THREE.Mesh(toLocalGeometry(src.geometry), toLocalMaterial(src.material, ctx));
+      else if (src.isBone) dst = new THREE.Bone();
+      else dst = new THREE.Group();
+      dst.name = src.name;
+      dst.position.set(src.position.x, src.position.y, src.position.z);
+      dst.quaternion.set(src.quaternion.x, src.quaternion.y, src.quaternion.z, src.quaternion.w);
+      dst.scale.set(src.scale.x, src.scale.y, src.scale.z);
+      ctx.map.set(src, dst);
+      src.children.forEach((c) => dst.add(toLocalNode(c, ctx)));
+      return dst;
+    }
+
+    function prepareModelMeshes(root) {
+      root.traverse((o) => {
+        if (!o.isMesh) return;
+        o.castShadow = true;
+        o.receiveShadow = true;
+        o.frustumCulled = false;
+        o.raycast = () => {};
+        o.userData.coverCull = false;
+        o.userData.characterModel = true;
+      });
+    }
+
+    function loadModelAsset(file) {
+      if (modelAssetCache.has(file)) return modelAssetCache.get(file);
+      const entry = { file, ready: false, failed: false, template: null, promise: null };
+      entry.promise = getGltfLoader()
+        .then((loader) => loader.loadAsync(MODEL_BASE + file))
+        .then((gltf) => {
+          const ctx = { map: new Map(), tex: new Map(), mat: new Map() };
+          const root = toLocalNode(gltf.scene, ctx);
+          gltf.scene.traverse((src) => {
+            if (!src.isSkinnedMesh) return;
+            const dst = ctx.map.get(src);
+            const bones = src.skeleton.bones.map((b) => ctx.map.get(b));
+            const inverses = src.skeleton.boneInverses.map((m) => new THREE.Matrix4().fromArray(m.elements));
+            dst.bind(new THREE.Skeleton(bones, inverses), new THREE.Matrix4().fromArray(src.bindMatrix.elements));
+          });
+          prepareModelMeshes(root);
+          entry.template = root;
+          entry.ready = true;
+          return entry;
+        })
+        .catch((err) => {
+          console.warn('[models] could not load ' + file, err);
+          entry.failed = true;
+          return entry;
+        });
+      modelAssetCache.set(file, entry);
+      return entry;
+    }
+
+    function whenModelReady(file, cb) {
+      if (!file) return;
+      const entry = loadModelAsset(file);
+      if (entry.ready) cb(entry);
+      else entry.promise.then((e) => { if (e.ready) cb(e); });
+    }
+
+    function cloneModel(template) {
+      const clone = template.clone(true);
+      const bonesByName = {};
+      clone.traverse((o) => { if (o.isBone) bonesByName[o.name] = o; });
+      clone.traverse((o) => {
+        if (!o.isSkinnedMesh) return;
+        const bones = o.skeleton.bones.map((b) => bonesByName[b.name]);
+        o.bind(new THREE.Skeleton(bones, o.skeleton.boneInverses), o.bindMatrix);
+      });
+      return clone;
+    }
+
+    function skinModelFile(skin) {
+      const s = normalizeSkin(skin?.id, skin?.file, skin?.name) || DEFAULT_SKIN;
+      return s.model;
+    }
+
+    function buildCharacterRig(entry, limbs, team) {
+      const model = cloneModel(entry.template);
+      model.name = 'characterModel';
+      model.updateMatrixWorld(true);
+      const bones = {};
+      const order = [];
+      model.traverse((o) => { if (o.isBone) { bones[o.name] = o; order.push(o.name); } });
+      const restQ = {};
+      const restP = {};
+      const parentRestQ = {};
+      const p = new THREE.Vector3();
+      const q = new THREE.Quaternion();
+      const s = new THREE.Vector3();
+      order.forEach((n) => {
+        bones[n].matrixWorld.decompose(p, q, s);
+        restQ[n] = q.clone();
+        restP[n] = p.clone();
+        const parent = bones[n].parent;
+        if (!parent || !parent.isBone) {
+          const pq = new THREE.Quaternion();
+          if (parent) parent.matrixWorld.decompose(p, pq, s);
+          parentRestQ[n] = pq;
+        }
+      });
+      const corr = {};
+      Object.keys(RIG_LIMB_DEFS).forEach((n) => {
+        const def = RIG_LIMB_DEFS[n];
+        if (!bones[n] || !bones[def.child]) return;
+        const dir = restP[def.child].clone().sub(restP[n]).normalize();
+        corr[n] = new THREE.Quaternion().setFromUnitVectors(dir, RIG_DOWN);
+      });
+      // Team armbands so players can tell sides apart on realistic models.
+      const teamMats = getTeamMaterials(team || 'red');
+      const bandGeo = new THREE.CylinderGeometry(1, 1, 1, 18, 1, true);
+      [['upperarm_l', 'forearm_l', 0.072], ['upperarm_r', 'forearm_r', 0.072], ['thigh_l', 'shin_l', 0.098], ['thigh_r', 'shin_r', 0.098]].forEach(([n, child, r]) => {
+        const bone = bones[n];
+        if (!bone || !bones[child]) return;
+        const dir = restP[child].clone().sub(restP[n]);
+        const band = new THREE.Mesh(bandGeo, teamMats.primary);
+        band.name = 'teamBand';
+        band.userData.teamSlot = 'primary';
+        band.userData.coverCull = false;
+        band.raycast = () => {};
+        band.scale.set(r, 0.055, r);
+        const worldPos = restP[n].clone().addScaledVector(dir, 0.38);
+        const worldQ = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+        band.position.copy(bone.worldToLocal(worldPos));
+        band.quaternion.copy(restQ[n]).invert().multiply(worldQ);
+        band.material = new THREE.MeshStandardMaterial({ color: teamMats.primary.color, emissive: teamMats.primary.color, emissiveIntensity: 0.35, roughness: 0.5, side: THREE.DoubleSide });
+        band.userData.teamSlot = null;
+        band.userData.teamBand = true;
+        bone.add(band);
+      });
+      const W = {};
+      order.forEach((n) => { W[n] = new THREE.Quaternion(); });
+      return { model, bones, order, restQ, parentRestQ, corr, limbs, W, tmp: new THREE.Quaternion() };
+    }
+
+    function setRigTeam(rig, team) {
+      if (!rig) return;
+      const color = getTeamMaterials(team || 'red').primary.color;
+      rig.model.traverse((o) => {
+        if (o.userData.teamBand) { o.material.color.copy(color); o.material.emissive.copy(color); }
+      });
+    }
+
+    function syncCharacterRig(rig) {
+      const L = rig.limbs || {};
+      const bodyQ = L.__body ? L.__body.quaternion : null;
+      for (let i = 0; i < rig.order.length; i++) {
+        const n = rig.order[i];
+        const bone = rig.bones[n];
+        const w = rig.W[n];
+        const def = RIG_LIMB_DEFS[n];
+        if (def && rig.corr[n]) {
+          w.identity();
+          for (let c = 0; c < def.chain.length; c++) {
+            const pivot = L[def.chain[c]];
+            if (!pivot) continue;
+            w.multiply(pivot.quaternion);
+            const tuck = RIG_AIM_TUCK[def.chain[c]];
+            if (tuck) w.multiply(rig.tmp.setFromAxisAngle(RIG_Z, tuck * clamp(pivot.rotation.x / 1.25, 0, 1)));
+          }
+          w.multiply(rig.corr[n]).multiply(rig.restQ[n]);
+        } else if ((n === 'spine' || n === 'head') && bodyQ) {
+          w.copy(bodyQ).multiply(rig.restQ[n]);
+        } else {
+          w.copy(rig.restQ[n]);
+        }
+        const parent = bone.parent;
+        const pw = parent && parent.isBone ? rig.W[parent.name] : rig.parentRestQ[n];
+        bone.quaternion.copy(pw).invert().multiply(w);
+      }
+    }
+
+    function syncAllCharacterRigs() {
+      activeCharacterRigs.forEach((rig) => {
+        if (!rig.model.parent) { activeCharacterRigs.delete(rig); return; }
+        if (rig.owner && rig.owner.group && !rig.owner.group.visible) return;
+        syncCharacterRig(rig);
+      });
+    }
+
+    // Swap the procedural armored body of an AI/remote/bot for the glTF model.
+    function attachCharacterModel(aiInst, skin, team) {
+      const limbs = aiInst.limbs;
+      const root = limbs && limbs.root;
+      if (!root) return;
+      const file = skinModelFile(skin);
+      const token = {};
+      aiInst.modelToken = token;
+      whenModelReady(file, (entry) => {
+        if (aiInst.modelToken !== token || limbs.root !== root || !root.parent) return;
+        if (aiInst.rig) {
+          activeCharacterRigs.delete(aiInst.rig);
+          if (aiInst.rig.model.parent) aiInst.rig.model.parent.remove(aiInst.rig.model);
+        }
+        const keep = new Set();
+        if (aiInst.marker) aiInst.marker.traverse((o) => keep.add(o));
+        if (aiInst.splat) keep.add(aiInst.splat);
+        if (limbs.splat2) keep.add(limbs.splat2);
+        root.traverse((o) => {
+          if (o.isMesh && !keep.has(o) && !o.userData.characterModel && !o.userData.teamBand) o.visible = false;
+        });
+        limbs.__body = aiInst.body;
+        const rig = buildCharacterRig(entry, limbs, team || aiInst.team);
+        rig.owner = aiInst;
+        rig.model.userData.file = file;
+        root.add(rig.model);
+        aiInst.rig = rig;
+        activeCharacterRigs.add(rig);
+        syncCharacterRig(rig);
+      });
+    }
+
+    // Static figure for lobby cards and the kill-cam body.
+    function createCharacterFigure(skin, team, onReady) {
+      const group = new THREE.Group();
+      group.name = 'characterFigure';
+      whenModelReady(skinModelFile(skin), (entry) => {
+        const pose = {};
+        const pivot = (x, y, z) => { const o = new THREE.Object3D(); o.rotation.set(x, y, z); o.updateMatrix(); return o; };
+        pose.leftUpperArm = pivot(0.08, 0, -0.1);
+        pose.rightUpperArm = pivot(0.08, 0, 0.1);
+        pose.leftForeArm = pivot(-0.18, 0, 0);
+        pose.rightForeArm = pivot(-0.18, 0, 0);
+        pose.leftThigh = pivot(0, 0, -0.03);
+        pose.rightThigh = pivot(0, 0, 0.03);
+        pose.leftShin = pivot(0.02, 0, 0);
+        pose.rightShin = pivot(0.02, 0, 0);
+        const rig = buildCharacterRig(entry, pose, team);
+        syncCharacterRig(rig);
+        group.add(rig.model);
+        group.userData.rig = rig;
+        if (onReady) onReady(group, rig);
+      });
+      return group;
+    }
+
+    // Swap the procedural marker for the glTF paintball gun.
+    function attachGunModel(holder, opts) {
+      whenModelReady(GUN_MODEL_FILE, (entry) => {
+        const model = cloneModel(entry.template);
+        model.name = 'gunModel';
+        model.scale.setScalar(opts.scale);
+        model.position.set(opts.x, opts.y, opts.z);
+        model.traverse((o) => {
+          if (!o.isMesh) return;
+          o.userData.coverCull = !!opts.coverCull;
+          o.castShadow = !opts.firstPerson;
+          o.receiveShadow = true;
+        });
+        (opts.hide || []).forEach((o) => { if (o) o.visible = false; });
+        holder.add(model);
+        if (opts.tip) opts.tip.position.set(opts.tipX, opts.tipY, opts.tipZ);
+        if (opts.onReady) opts.onReady(model);
+      });
+    }
     const SELECTED_SKIN = readSelectedSkin();
     let matchBots = readMatchBots();
     let extraBots = []; // ally + 2nd-enemy bots for 2v2
@@ -2848,6 +3167,10 @@
     const player = {
       root: new THREE.Group(),
       velocity: new THREE.Vector3(),
+      vy: 0,
+      grounded: true,
+      stepSmooth: 0,
+      landDip: 0,
       yaw: 0,
       pitch: 0,
       height: STAND_HEIGHT,
@@ -9646,6 +9969,18 @@
         reloadBalls.push(ball);
       }
 
+      // Real marker model replaces the procedural one; hands, reload pod and paint stay.
+      const fpKeep = new Set([leftHand, rightHand, reloadPod, podCap, paint, ...reloadBalls]);
+      attachGunModel(gunGroup, {
+        scale: FP_GUN.scale, x: FP_GUN.x, y: FP_GUN.y, z: FP_GUN.z, firstPerson: true, coverCull: true,
+        hide: gunGroup.children.filter((c) => !fpKeep.has(c)),
+        tip: barrelTip, tipX: FP_GUN.tipX, tipY: FP_GUN.tipY, tipZ: FP_GUN.tipZ,
+        onReady: () => {
+          // The old blocky arms don't fit the real marker, so the viewmodel shows the gun only.
+          leftHand.visible = false;
+          rightHand.visible = false;
+        }
+      });
       return { group: gunGroup, baseX: 0.34, baseY: -0.34, baseZ: -0.48, recoil: 0, barrelTip, paint, reloadLid, reloadBalls, speedFeedPetals, hopperBalls, leftHand, reloadPod };
     }
 
@@ -9865,6 +10200,11 @@
       hopper.scale.set(0.13, 0.09, 0.12);
       [markerBody, markerReg, barrel, hopper].forEach((part) => addMesh(part, aiInst.marker));
       aiInst.marker.add(aiInst.markerBarrelTip);
+      attachGunModel(aiInst.marker, {
+        scale: 1, x: 0.02, y: -0.2, z: -0.1,
+        hide: [markerBody, markerReg, barrel, hopper],
+        tip: aiInst.markerBarrelTip, tipX: 0.02, tipY: 0.135, tipZ: -0.48
+      });
 
       aiInst.splat = new THREE.Mesh(geometries.splat, getTeamMaterials(MY_TEAM).paint);
       aiInst.splat.position.set(0, 1.22, -0.19);
@@ -9888,6 +10228,8 @@
       splat2.castShadow = false;
       splat2.receiveShadow = false;
       aiInst.group.position.copy(aiInst.position);
+      aiInst.modelTeam = team || 'blue';
+      attachCharacterModel(aiInst, initialSkin, aiInst.modelTeam);
     }
 
     function makeExtraBotAiInst(team, spawnPos) {
@@ -10457,6 +10799,12 @@
     }
 
     function createSkinPreviewOperator(skin, team) {
+      const figure = createCharacterFigure(skin, team);
+      figure.position.y = 0.2;
+      return figure;
+    }
+
+    function createLegacySkinPreviewOperator(skin, team) {
       const root = new THREE.Group();
       root.position.y = -0.18;
       const redTeam = team !== 'blue';
@@ -10791,15 +11139,19 @@
     function applyRemoteSkinToAi(skin, aiInst) {
       if (!aiInst) aiInst = ai;
       if (!aiInst.limbs) return;
+      const prevModel = aiInst.rig ? aiInst.rig.model.userData.file : null;
       aiInst.skin = skin || DEFAULT_SKIN;
       if (aiInst.limbs.faceCube) {
         applySkinToFaceCube(aiInst.limbs.faceCube, aiInst.skin);
       }
+      if (skinModelFile(aiInst.skin) !== prevModel) attachCharacterModel(aiInst, aiInst.skin, aiInst.modelTeam);
     }
 
     function applyRemoteTeamMaterials(team, aiInst) {
       if (!aiInst) aiInst = ai;
       const teamMats = getTeamMaterials(team);
+      aiInst.modelTeam = team;
+      setRigTeam(aiInst.rig, team);
       aiInst.group.traverse((child) => {
         if (!child.isMesh || child === aiInst.splat || child === aiInst.limbs?.splat2) return;
         if (child.userData && child.userData.teamSlot && teamMats[child.userData.teamSlot]) {
@@ -11288,6 +11640,7 @@
       }
       else if (code === 'Space' && down && !e.repeat) {
         if (!player.diving && input.crawl) input.crawl = false;
+        else tryJump();
       }
       else if (code === 'KeyQ') input.peekLeft = down;
       else if (code === 'KeyE') input.peekRight = down;
@@ -11423,6 +11776,10 @@
       player.yaw = teamStartYaw(MULTIPLAYER ? MY_TEAM : 'red');
       player.pitch = 0;
       player.root.position.copy(player.spawn);
+      player.vy = 0;
+      player.grounded = true;
+      player.stepSmooth = 0;
+      player.landDip = 0;
       applyWalkHeight(player.root.position);
       player.root.rotation.y = player.yaw;
       camera.rotation.order = 'YXZ';
@@ -11583,6 +11940,7 @@
       updateEliminatedSplat();
       updateDronePreviews(dt);
       updateSkinPreviews(dt);
+      syncAllCharacterRigs();
       if (postEnabled && composer) composer.render();
       else renderer.render(scene, camera);
       requestAnimationFrame(tick);
@@ -11787,6 +12145,62 @@
     }
 
     function updatePlayer(dt) {
+      updatePlayerCore(dt);
+      if (state.spectatingAlly) return;
+      updatePlayerVertical(dt);
+    }
+
+    // Gravity, jumping, smooth step-up/step-down and landing dip for the local player.
+    function updatePlayerVertical(dt) {
+      const pos = player.root.position;
+      const active = state.phase === 'active' && !state.playerEliminated;
+      const ground = getWalkHeightAt(pos.x, pos.z, pos.y);
+      if (!active) {
+        pos.y = ground;
+        player.vy = 0;
+        player.grounded = true;
+      } else if (player.vy > 0 || pos.y > ground + 0.001) {
+        if (player.grounded && player.vy <= 0 && pos.y - ground <= STEP_DOWN_SNAP) {
+          player.stepSmooth += pos.y - ground;
+          pos.y = ground;
+        } else {
+          player.grounded = false;
+          player.vy -= PLAYER_GRAVITY * dt;
+          pos.y += player.vy * dt;
+          if (pos.y <= ground) {
+            const impact = -player.vy;
+            pos.y = ground;
+            player.vy = 0;
+            player.grounded = true;
+            if (impact > 3) {
+              player.landDip = Math.min(0.14, impact * 0.012);
+              if (impact > 6) cameraShake.decay = Math.max(cameraShake.decay, Math.min(0.6, impact * 0.05));
+            }
+          }
+        }
+      } else if (pos.y < ground) {
+        player.stepSmooth += pos.y - ground;
+        pos.y = ground;
+        player.vy = 0;
+        player.grounded = true;
+      }
+      player.stepSmooth *= Math.exp(-dt * 14);
+      if (Math.abs(player.stepSmooth) < 0.001) player.stepSmooth = 0;
+      player.landDip *= Math.exp(-dt * 9);
+      camera.position.y += player.stepSmooth - player.landDip;
+      player.bodyCenter.y = pos.y + player.height * 0.5;
+    }
+
+    function tryJump() {
+      if (state.phase !== 'active' || state.playerEliminated) return false;
+      if (!player.grounded || player.diving || player.sliding || input.crawl) return false;
+      player.vy = JUMP_VELOCITY;
+      player.grounded = false;
+      if (input.crouch) input.crouch = false;
+      return true;
+    }
+
+    function updatePlayerCore(dt) {
       // Don't touch camera at all while ally spectate is running — it owns the camera
       if (state.spectatingAlly) return;
       player.diveCooldown = Math.max(0, player.diveCooldown - dt);
@@ -11888,24 +12302,23 @@
       let speed = WALK_SPEED + (WALK_SPEED * SPRINT_MULTIPLIER - WALK_SPEED) * player.sprintBlend;
       if (input.crawl) speed = CRAWL_SPEED;
       else if (input.crouch) speed = CROUCH_SPEED;
-      const acceleration = moving ? 22 : 18;
+      const acceleration = !player.grounded ? AIR_ACCELERATION : moving ? 22 : 18;
       player.velocity.x += (tmpVecB.x * speed - player.velocity.x) * Math.min(1, dt * acceleration);
       player.velocity.z += (tmpVecB.z * speed - player.velocity.z) * Math.min(1, dt * acceleration);
-      if (!moving) {
+      if (!moving && player.grounded) {
         player.velocity.x *= Math.max(0, 1 - dt * 9);
         player.velocity.z *= Math.max(0, 1 - dt * 9);
-        player.bobOffset = 0;
       }
       player.moving = moving && Math.hypot(player.velocity.x, player.velocity.z) > 0.1;
       player.sprinting = player.sprintBlend > 0.55 && player.moving;
-      if (player.moving && !input.crouch && !input.crawl) {
-        const amp = player.sprinting ? 0.06 : 0.03;
-        const freq = player.sprinting ? 13.5 : 8.2;
-        player.bobTime += dt * freq;
-        player.bobOffset = Math.sin(player.bobTime) * amp;
-      } else {
-        player.bobOffset = 0;
+      let bobTarget = 0;
+      if (player.moving && player.grounded && !input.crouch && !input.crawl) {
+        const amp = player.sprinting ? 0.05 : 0.026;
+        const horizSpeed = Math.hypot(player.velocity.x, player.velocity.z);
+        player.bobTime += dt * horizSpeed * 1.3;
+        bobTarget = Math.sin(player.bobTime) * amp;
       }
+      player.bobOffset += (bobTarget - player.bobOffset) * Math.min(1, dt * 14);
       moveWithCollision(player.root.position, player.velocity.x * dt, player.velocity.z * dt, player.radius);
       player.bodyCenter.set(player.root.position.x + player.hitLeanX, player.root.position.y + player.height * 0.5, player.root.position.z + player.hitLeanZ);
       // camera shake decay
@@ -11921,7 +12334,7 @@
     }
 
     function moveWithCollision(pos, dx, dz, radius) {
-      moveWithCollisionFor(pos, dx, dz, radius, player.velocity, player.height);
+      moveWithCollisionFor(pos, dx, dz, radius, player.velocity, player.height, true);
     }
 
     function moveAiWithCollision(dx, dz) {
@@ -11929,18 +12342,35 @@
       ai.group.position.copy(ai.position);
     }
 
-    function moveWithCollisionFor(pos, dx, dz, radius, velocity, height) {
-      if (dx !== 0) {
-        pos.x += dx;
-        constrainBounds(pos, radius);
-        resolveCoverCollision(pos, radius, true, velocity, height);
+    function moveWithCollisionFor(pos, dx, dz, radius, velocity, height, skipHeight) {
+      // Substep so fast movement (sprint, dive, low FPS) can't tunnel through thin walls.
+      const steps = Math.max(1, Math.min(8, Math.ceil(Math.max(Math.abs(dx), Math.abs(dz)) / COLLISION_SUBSTEP)));
+      const sx = dx / steps;
+      const sz = dz / steps;
+      for (let i = 0; i < steps; i++) {
+        if (sx !== 0) {
+          pos.x += sx;
+          constrainBounds(pos, radius);
+          resolveCoverCollision(pos, radius, true, velocity, height);
+        }
+        if (sz !== 0) {
+          pos.z += sz;
+          constrainBounds(pos, radius);
+          resolveCoverCollision(pos, radius, false, velocity, height);
+        }
       }
-      if (dz !== 0) {
-        pos.z += dz;
-        constrainBounds(pos, radius);
-        resolveCoverCollision(pos, radius, false, velocity, height);
+      if (!skipHeight) applyWalkHeight(pos);
+    }
+
+    // Remove only the part of the velocity that points into the surface, so the
+    // player slides along walls and round posts instead of sticking to them.
+    function slideVelocity(velocity, nx, nz) {
+      if (!velocity) return;
+      const vn = velocity.x * nx + velocity.z * nz;
+      if (vn < 0) {
+        velocity.x -= vn * nx;
+        velocity.z -= vn * nz;
       }
-      applyWalkHeight(pos);
     }
 
     function constrainBounds(pos, radius) {
@@ -11966,12 +12396,14 @@
               const push = lx < 0 ? -overlapX : overlapX;
               pos.x += push * c.cos;
               pos.z -= push * c.sin;
-              if (velocity) velocity.x = 0;
+              const sg = push < 0 ? -1 : 1;
+              slideVelocity(velocity, sg * c.cos, -sg * c.sin);
             } else {
               const push = lz < 0 ? -overlapZ : overlapZ;
               pos.x += push * c.sin;
               pos.z += push * c.cos;
-              if (velocity) velocity.z = 0;
+              const sg = push < 0 ? -1 : 1;
+              slideVelocity(velocity, sg * c.sin, sg * c.cos);
             }
           }
         } else if (c.type === 'vcylinder') {
@@ -11984,10 +12416,7 @@
             const push = minDist - dist;
             pos.x += dx / dist * push;
             pos.z += dz / dist * push;
-            if (velocity) {
-              if (Math.abs(dx) > Math.abs(dz)) velocity.x = 0;
-              else velocity.z = 0;
-            }
+            slideVelocity(velocity, dx / dist, dz / dist);
           }
         } else if (c.type === 'capsule') {
           const abx = c.bx - c.ax;
@@ -12005,10 +12434,7 @@
             const push = minDist - dist;
             pos.x += dx / dist * push;
             pos.z += dz / dist * push;
-            if (velocity) {
-              if (Math.abs(dx) > Math.abs(dz)) velocity.x = 0;
-              else velocity.z = 0;
-            }
+            slideVelocity(velocity, dx / dist, dz / dist);
           }
         }
       }
@@ -15152,6 +15578,8 @@
       // paint splat on chest
       const hitMark = new THREE.Mesh(geometries.sphere, getTeamMaterials(MULTIPLAYER ? (MY_TEAM === 'red' ? 'blue' : 'red') : 'blue').paint);
       hitMark.scale.set(0.19, 0.13, 0.07); hitMark.position.set(0.03, 1.24, -0.15); g.add(hitMark);
+      const proxyParts = g.children.filter((c) => c !== hitMark);
+      g.add(createCharacterFigure(state.selectedSkin || DEFAULT_SKIN, MY_TEAM, () => proxyParts.forEach((c) => { c.visible = false; })));
       g.position.copy(player.root.position);
       g.rotation.y = player.yaw;
       scene.add(g);
