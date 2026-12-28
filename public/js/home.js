@@ -96,7 +96,7 @@ try {
 const drawPractice = setupPanel($('practiceSetup'), false, (key, value) => { setup[key] = value; write('localStorage', 'pbSetup', JSON.stringify(setup)); drawPractice(setup); });
 drawPractice(setup);
 $('practiceBtn').onclick = () => { drawPractice(setup); show('practice'); };
-$('startPractice').onclick = (e) => leaveFor('/game.html?' + new URLSearchParams({
+$('startPractice').onclick = (e) => leaveFor('./game.html?' + new URLSearchParams({
   practice: '1', map: setup.map, mode: setup.gameMode, match: setup.matchType, attacking: setup.attackingTeam, difficulty: setup.difficulty, firstto: String(setup.firstTo), skin: skin.id, skinFile: skin.file, skinName: skin.name
 }), e);
 
@@ -205,7 +205,7 @@ $('copyBtn').onclick = async () => {
 function startOnline(d) {
   const r = d?.room || d, mine = r?.players?.find((p) => p.id === socket.id); if (!mine) return;
   write('sessionStorage', 'paintballBots', JSON.stringify(d.bots || r.bots || [])); write('sessionStorage', 'paintballRoomInfo', JSON.stringify(r)); write('sessionStorage', 'paintballTeam', mine.team);
-  leaveFor('/game.html?' + new URLSearchParams({ room: r.code, team: mine.team, username: mine.username, mode: r.gameMode, map: r.map, firstto: String(r.firstTo || 5), match: r.matchType || 'standard', attacking: r.attackingTeam || 'red', skin: mine.skinId, skinFile: mine.skinFile, skinName: mine.skinName }));
+  leaveFor('./game.html?' + new URLSearchParams({ room: r.code, team: mine.team, username: mine.username, mode: r.gameMode, map: r.map, firstto: String(r.firstTo || 5), match: r.matchType || 'standard', attacking: r.attackingTeam || 'red', skin: mine.skinId, skinFile: mine.skinFile, skinName: mine.skinName }));
 }
 function leaveRoom() {
   if (socket?.connected) socket.emit('leave_room', { code });
