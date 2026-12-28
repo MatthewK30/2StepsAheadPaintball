@@ -1806,7 +1806,7 @@
     let lastTime = performance.now();
     requestAnimationFrame(tick);
     if (MULTIPLAYER || PRACTICE_MODE) boot();
-    else window.location.replace('/');
+    else window.location.replace('./');
 
     // Surface textures now come from js/look.js; only the net pattern is drawn here.
     function createRealTextures() {
@@ -8192,7 +8192,7 @@
 
     function goBackToLobby() {
       if (!MULTIPLAYER || !ROOM_CODE) {
-        window.location.href = '/';
+        window.location.href = './';
         return;
       }
       sessionStorage.setItem('paintballRoom', ROOM_CODE);
@@ -8201,7 +8201,7 @@
       sessionStorage.setItem('paintballSkinId', getSelectedSkin().id);
       sessionStorage.setItem('paintballSkinFile', getSelectedSkin().file);
       sessionStorage.setItem('paintballSkinName', getSelectedSkin().name);
-      const navigate = () => { window.location.href = '/?room=' + encodeURIComponent(ROOM_CODE); };
+      const navigate = () => { window.location.href = './?room=' + encodeURIComponent(ROOM_CODE); };
       if (multiplayer.socket && multiplayer.socket.connected) {
         let navigated = false;
         const done = () => {
@@ -8220,7 +8220,7 @@
     function goMainMenu() {
       sessionStorage.removeItem('paintballRoom');
       sessionStorage.removeItem('paintballTeam');
-      const navigate = () => { window.location.href = '/'; };
+      const navigate = () => { window.location.href = './'; };
       if (MULTIPLAYER && multiplayer.socket && multiplayer.socket.connected) {
         let navigated = false;
         const done = () => {

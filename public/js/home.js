@@ -143,7 +143,7 @@ function enter(d) {
   code = d.code; room = d.room;
   if (d.token) write('sessionStorage', 'paintballToken', d.token);
   write('sessionStorage', 'paintballRoom', code); write('sessionStorage', 'paintballUsername', name);
-  history.replaceState(null, '', '/?room=' + code); note('lobbyNote'); drawRoom(); show('lobby');
+  history.replaceState(null, '', './?room=' + code); note('lobbyNote'); drawRoom(); show('lobby');
 }
 function needName() {
   name = $('nameInput').value.trim().slice(0, 16);
@@ -198,7 +198,7 @@ function drawRoom() {
 }
 $('goBtn').onclick = () => { if (isHost()) { socket.emit('set_ready', { code, ready: true }); socket.emit('start_game', { code }); } else socket.emit('set_ready', { code, ready: !me()?.ready }); };
 $('copyBtn').onclick = async () => {
-  const b = $('copyBtn'), link = location.origin + '/?room=' + code;
+  const b = $('copyBtn'), link = new URL('./', location.href).href + '?room=' + code;
   try { await navigator.clipboard.writeText(link); b.textContent = 'Copied'; } catch (_) { b.textContent = 'Code: ' + code; }
   setTimeout(() => { b.textContent = 'Copy invite link'; }, 1600);
 };
@@ -210,7 +210,7 @@ function startOnline(d) {
 function leaveRoom() {
   if (socket?.connected) socket.emit('leave_room', { code });
   code = ''; room = null; drawn = ''; forget('paintballRoom'); forget('paintballToken'); forget('paintballTeam');
-  history.replaceState(null, '', '/'); note('onlineNote'); show('home');
+  history.replaceState(null, '', './'); note('onlineNote'); show('home');
 }
 
 /* ------------------------------------------------------------- settings -- */

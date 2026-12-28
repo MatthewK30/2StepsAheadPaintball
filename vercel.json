@@ -1,21 +1,6 @@
 {
-  "version": 2,
-  "builds": [{ "src": "server.js", "use": "@vercel/node" }],
-  "routes": [{ "src": "/(.*)", "dest": "server.js" }],
-  "headers": [
-    {
-      "source": "/(.*)",
-      "headers": [
-        {
-          "key": "X-Frame-Options",
-          "value": "ALLOW-FROM https://coolmattgames.cool"
-        },
-        {
-          "key": "Content-Security-Policy",
-          "value": "frame-ancestors 'self' https://coolmattgames.cool"
-        }
-      ]
-    }
+  "redirects": [
+    { "source": "/", "destination": "https://doublea-digital.github.io/2StepsAhead/", "permanent": false },
+    { "source": "/:path*", "destination": "https://doublea-digital.github.io/2StepsAhead/:path*", "permanent": false }
   ]
 }
-
