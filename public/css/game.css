@@ -59,9 +59,14 @@ kbd{min-width:28px;padding:2px 7px 1px;border:1px solid rgba(255,255,255,.28);bo
 .chDot{left:20px;top:20px;width:4px;height:4px;border-radius:50%}
 .chRing{position:absolute;left:10px;top:10px;width:24px;height:24px;border:2px solid var(--ch-color,#fff);border-radius:50%}
 .chXLine{left:21px;top:15px;width:2px;height:14px}
-#hitmarker{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;opacity:0;transform:rotate(45deg) scale(.7)}
-#hitmarker.flash{animation:hit .32s var(--ease)}
-#hitmarker::before,#hitmarker::after{content:"";position:absolute;background:linear-gradient(90deg,#fff 32%,transparent 32% 68%,#fff 68%);inset:13.5px 0}
+/* aiming: the sight's own dot replaces the crosshair */
+#crosshair::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#ff3b30;box-shadow:0 0 5px 1.5px rgba(255,50,40,.75);opacity:0}
+#crosshair.ads>*{opacity:0}#crosshair.ads::after{opacity:1}
+/* an elimination: four ticks snap in, hold, then fly apart, with a ring behind them */
+#hitmarker{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;opacity:0;transform:rotate(45deg)}
+#hitmarker.flash{animation:hit .62s var(--ease) both}
+#hitmarker i{position:absolute;inset:-14px;border:3px solid var(--red-lit);border-radius:50%;opacity:0}#hitmarker.flash i{animation:hitRing .5s var(--ease)}
+#hitmarker::before,#hitmarker::after{content:"";position:absolute;background:linear-gradient(90deg,#ff4b43 30%,transparent 30% 70%,#ff4b43 70%);inset:21px 0;filter:drop-shadow(0 0 3px rgba(0,0,0,.75))}
 #hitmarker::after{transform:rotate(90deg)}
 #centerMessage{position:absolute;left:50%;top:27%;transform:translate(-50%,-50%) scale(.94);display:grid;justify-items:center;gap:4px;width:min(92vw,900px);text-align:center;opacity:0;transition:opacity .2s,transform .3s var(--ease);text-shadow:0 3px 18px rgba(0,0,0,.6)}
 #centerMessage.visible{opacity:1;transform:translate(-50%,-50%)}
@@ -130,7 +135,7 @@ kbd{min-width:28px;padding:2px 7px 1px;border:1px solid rgba(255,255,255,.28);bo
 .tbtn{position:absolute;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:rgba(9,11,15,.45);border:1.5px solid rgba(255,255,255,.4);transition:transform .1s,background .1s}
 .tbtn svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.tbtn.down,.tbtn:active{transform:scale(.9);background:rgba(255,255,255,.3)}
 #touchFireBtn{right:calc(34px + var(--sr));bottom:calc(74px + var(--sb));width:84px;height:84px;background:rgba(227,22,31,.72)}#touchFireBtn svg{width:34px;height:34px}
-#touchJumpBtn{right:calc(26px + var(--sr));bottom:calc(172px + var(--sb))}#touchCrouchBtn{right:calc(132px + var(--sr));bottom:calc(30px + var(--sb))}#touchReloadBtn{right:calc(136px + var(--sr));bottom:calc(112px + var(--sb))}#touchUseBtn{right:calc(100px + var(--sr));bottom:calc(196px + var(--sb));color:#fff;font-size:18px}
+#touchJumpBtn{right:calc(26px + var(--sr));bottom:calc(172px + var(--sb))}#touchCrouchBtn{right:calc(132px + var(--sr));bottom:calc(30px + var(--sb))}#touchReloadBtn{right:calc(136px + var(--sr));bottom:calc(112px + var(--sb))}#touchAimBtn{right:calc(98px + var(--sr));bottom:calc(196px + var(--sb))}#touchAimBtn.on{background:rgba(227,22,31,.72)}#touchUseBtn{right:calc(204px + var(--sr));bottom:calc(150px + var(--sb));color:#fff;font-size:18px}
 .touch #ammoHud{right:auto;left:50%;transform:translateX(-50%);justify-items:center;bottom:calc(10px + var(--sb));grid-auto-flow:column;align-items:center;gap:12px}.touch #ammoText{font-size:42px}
 .touch #minimap{transform:scale(.7);transform-origin:100% 0}.touch #killFeed{top:calc(124px + var(--st))}
 @media (max-width:760px){.pausePanel{grid-template-columns:1fr;gap:26px;align-content:center;padding:20px 0}.pauseNav{grid-template-columns:1fr 1fr}.pauseNav h2,.pauseNav .btn:first-of-type{grid-column:1/-1}.pauseNav .btn{min-width:0;width:100%;padding-inline:12px}#topHud{transform:translateX(-50%) scale(.82);transform-origin:50% 0}}
@@ -139,7 +144,7 @@ kbd{min-width:28px;padding:2px 7px 1px;border:1px solid rgba(255,255,255,.28);bo
 @media (orientation:portrait){.touch #rotate{display:grid}}
 
 @keyframes rise{from{opacity:0;transform:translateY(22px)}}@keyframes pop{from{transform:scale(1.5);opacity:.2}}@keyframes slideIn{from{opacity:0;transform:translateX(24px)}}@keyframes fade{from{opacity:0}}@keyframes flash{from{opacity:.5}}@keyframes grow{from{transform:scaleX(0)}}
-@keyframes splat{from{transform:scale(.2);opacity:0}}@keyframes hit{0%{opacity:1;transform:rotate(45deg) scale(1.35)}100%{opacity:0;transform:rotate(45deg) scale(.8)}}@keyframes pulse{to{opacity:.45}}
+@keyframes splat{from{transform:scale(.2);opacity:0}}@keyframes hit{0%{opacity:1;transform:rotate(45deg) scale(1.9)}16%,55%{opacity:1;transform:rotate(45deg) scale(.92)}100%{opacity:0;transform:rotate(45deg) scale(1.3)}}@keyframes hitRing{0%{opacity:.9;transform:scale(.45)}100%{opacity:0;transform:scale(1.55)}}@keyframes pulse{to{opacity:.45}}
 @keyframes edge{from{box-shadow:inset 0 0 50px rgba(227,22,31,.2)}to{box-shadow:inset 0 0 110px rgba(227,22,31,.75)}}@keyframes boom{0%{opacity:0;background:#fff}14%{opacity:1;background:#fff}100%{opacity:0;background:var(--red)}}
 @keyframes barTop{from{transform:translateY(-100%)}}@keyframes barBot{from{transform:translateY(100%)}}@keyframes drop{0%{opacity:0;transform:translateY(0)}10%{opacity:1}100%{opacity:.9;transform:translate(var(--sway,20px),112vh)}}@keyframes turn{0%,30%{transform:rotate(0)}65%,100%{transform:rotate(90deg)}}
 

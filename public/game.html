@@ -16,7 +16,7 @@
     <p id="bootMode"></p>
     <div class="bootRow">
       <div class="bootKeys" aria-label="Controls">
-        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span><span><kbd>Shift</kbd> Sprint</span><span><kbd>C</kbd> Crouch, slide</span><span><kbd>X</kbd> Dive</span><span><kbd>Q</kbd><kbd>E</kbd> Lean</span><span><kbd>R</kbd> Reload</span>
+        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span><span><kbd>Right click</kbd> Aim</span><span><kbd>Shift</kbd> Sprint</span><span><kbd>C</kbd> Crouch, slide</span><span><kbd>X</kbd> Dive</span><span><kbd>Q</kbd><kbd>E</kbd> Lean</span><span><kbd>R</kbd> Reload</span>
       </div>
       <div id="bootBar" role="progressbar" aria-label="Loading"><i></i></div>
       <button id="bootPlay" class="btn" type="button" hidden>Play</button>
@@ -46,7 +46,7 @@
     <div id="cooldownWrap"></div>
     <div id="ammoHud"><div id="ammoText">30</div><div id="podIcons"></div></div>
     <div id="crosshair"></div>
-    <div id="hitmarker" aria-hidden="true"></div>
+    <div id="hitmarker" aria-hidden="true"><i></i></div>
     <div id="teamImbalanceBanner"></div>
     <div id="centerMessage" aria-live="polite"></div>
     <div id="lockHint">Click to aim</div>
@@ -93,9 +93,11 @@
       </div>
       <div class="settings" id="settings">
         <label class="setting"><span id="sensLabel">Look speed</span><output data-value-for="sens"></output><input type="range" min="0.2" max="3" step="0.05" data-setting="sens"></label>
+        <label class="setting"><span>Look speed when aiming</span><output data-value-for="adsSens"></output><input type="range" min="0.3" max="2" step="0.05" data-setting="adsSens"></label>
         <label class="setting"><span>Field of view</span><output data-value-for="fov"></output><input type="range" min="55" max="80" step="1" data-setting="fov"></label>
         <label class="setting"><span>Volume</span><output data-value-for="volume"></output><input type="range" min="0" max="1" step="0.05" data-setting="volume"></label>
         <div class="setting"><span>Graphics</span><div class="seg" data-setting="quality"><button type="button" data-option="low">Low</button><button type="button" data-option="auto">Auto</button><button type="button" data-option="high">High</button></div></div>
+        <div class="setting"><span>Aim</span><div class="seg" data-setting="aim"><button type="button" data-option="hold">Hold</button><button type="button" data-option="toggle">Toggle</button></div></div>
         <div class="setting"><span>Crouch</span><div class="seg" data-setting="crouch"><button type="button" data-option="hold">Hold</button><button type="button" data-option="toggle">Toggle</button></div></div>
         <label class="setting"><span>Invert look</span><span class="switch"><input type="checkbox" data-setting="invert"><i></i></span></label>
         <label class="setting"><span>Show frame rate</span><span class="switch"><input type="checkbox" data-setting="perf"><i></i></span></label>
@@ -109,6 +111,7 @@
     <button id="touchFireBtn" class="tbtn" type="button" aria-label="Fire"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></button>
     <button id="touchJumpBtn" class="tbtn" type="button" aria-label="Jump"><svg viewBox="0 0 24 24"><path d="M12 20V5M5 11l7-7 7 7"/></svg></button>
     <button id="touchCrouchBtn" class="tbtn" type="button" aria-label="Crouch or slide"><svg viewBox="0 0 24 24"><path d="M12 4v12M5 11l7 7 7-7"/></svg></button>
+    <button id="touchAimBtn" class="tbtn" type="button" aria-label="Aim"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="13" rx="4"/><path d="M12 11.5v.01M9 21h6"/></svg></button>
     <button id="touchReloadBtn" class="tbtn" type="button" aria-label="Reload"><svg viewBox="0 0 24 24"><path d="M19 8a8 8 0 1 0 1 6M20 3v5h-5"/></svg></button>
     <button id="touchUseBtn" class="tbtn" type="button">Use</button>
   </div>
@@ -122,6 +125,7 @@
   import { createTrack, MOVE } from './js/netplay.js';
     import { createLook } from './js/look.js';
   import { createKit } from './js/kit.js';
+  import { dressMarker } from './js/marker.js';
   import { prepareRig, animate } from './js/animator.js';
   import { createViewmodel } from './js/viewmodel.js';
   import { createPaint, createBall, drawBall } from './js/paint.js';
@@ -161,9 +165,9 @@
     const CRAWL_RADIUS = 0.28;
     const SHOT_COOLDOWN = 1 / 4;
     const PAINTBALL_RADIUS = 0.06;
-    const PAINTBALL_SPEED = 70;
-    const PAINTBALL_GRAVITY = 2.0;
-    const PAINTBALL_LIFE = 2.2;
+    const PAINTBALL_SPEED = 165;
+    const PAINTBALL_GRAVITY = 3.2;
+    const PAINTBALL_LIFE = 1.2;
     const DIVE_DISTANCE = 4;
     const DIVE_DURATION = 0.5;
     const DIVE_COOLDOWN = 2;
@@ -181,7 +185,10 @@
     const COUNTDOWN_TIME = 3;
     const READY_DELAY = 2;
     const ROUND_OVER_TIME = 2;
-    const KILL_CAM_DURATION = 2.6;
+    const KILL_CAM_DURATION = 2.75;
+    const KILL_CAM_BALL = 0.6;    // when the replay leaves the shooter and follows the ball
+    const KILL_CAM_IMPACT = 1.4;  // when it lands
+    const HIT_LINGER = 0.75;      // time to watch the hit live before the replay
     const KILL_CAM_FADE_TIME = 0.3;
     const KILL_CAM_SLOW_MO = 0.4;
     const PROJECTILE_POOL_SIZE = 96;
@@ -194,10 +201,11 @@
     const BLUE = 0x2364de;
     const WHITE = 0xf0f0ea;
     const AI_DIFFICULTIES = {
-      basic: { speed: 2.35, reactSpeed: 2.7, shotDelay: 0.95, shotJitter: 0.55, searchDelay: 1.45, searchJitter: 0.75, accuracy: 0.55, sightSpread: 0.82, blindSpread: 8.5, reaction: 1.25, aggression: 0.72, elite: false },
-      pro: { speed: 2.85, reactSpeed: 3.35, shotDelay: 0.62, shotJitter: 0.35, searchDelay: 1.15, searchJitter: 0.55, accuracy: 0.78, sightSpread: 0.28, blindSpread: 6.0, reaction: 0.85, aggression: 1, elite: false },
-      elite: { speed: 3.18, reactSpeed: 4.05, shotDelay: 0.43, shotJitter: 0.22, searchDelay: 0.86, searchJitter: 0.38, accuracy: 0.94, sightSpread: 0.12, blindSpread: 3.2, reaction: 0.48, aggression: 1.45, elite: true }
+      basic: { speed: 2.35, reactSpeed: 2.7, shotDelay: 0.95, shotJitter: 0.55, searchDelay: 1.45, searchJitter: 0.75, accuracy: 0.55, sightSpread: 1.0, blindSpread: 8.5, reaction: 1.25, aggression: 0.72, elite: false },
+      pro: { speed: 2.85, reactSpeed: 3.35, shotDelay: 0.62, shotJitter: 0.35, searchDelay: 1.15, searchJitter: 0.55, accuracy: 0.78, sightSpread: 0.46, blindSpread: 6.0, reaction: 0.85, aggression: 1, elite: false },
+      elite: { speed: 3.18, reactSpeed: 4.05, shotDelay: 0.43, shotJitter: 0.22, searchDelay: 0.86, searchJitter: 0.38, accuracy: 0.94, sightSpread: 0.25, blindSpread: 3.2, reaction: 0.48, aggression: 1.45, elite: true }
     };
+    const markQ = new THREE.Quaternion(), markP = new THREE.Quaternion();
     const tmpVecA = new THREE.Vector3();
     const tmpVecB = new THREE.Vector3();
     const tmpVecC = new THREE.Vector3();
@@ -272,7 +280,6 @@
     // pivots (leftUpperArm, rightThigh, ...) still drive the animation and the
     // skeleton copies their rotations every frame (syncAllCharacterRigs).
     const MODEL_BASE = 'models/';
-    const GUN_MODEL_FILE = 'gun.glb';
     const FP_GUN = { scale: 1.2, x: -0.167, y: -0.09, z: -0.02, tipX: -0.167, tipY: 0.312, tipZ: -0.47 };
     let gltfLoaderPromise = null;
     const modelAssetCache = new Map();
@@ -333,6 +340,13 @@
         envMap: typeof environmentMap !== 'undefined' ? environmentMap : null,
         envMapIntensity: 0.6
       });
+      if (m.map) {
+        m.bumpMap = m.map;
+        m.bumpScale = 2.2;
+        m.onBeforeCompile = (s) => {
+          s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'float edge = pow(1.0 - saturate(dot(normalize(vViewPosition), normal)), 3.0);\noutgoingLight += edge * vec3(0.20, 0.25, 0.32) * (0.45 + 0.55 * saturate(normal.y + 0.4));\n#include <opaque_fragment>');
+        };
+      }
       ctx.mat.set(src, m);
       return m;
     }
@@ -597,6 +611,7 @@
         if (moving) {
           rig.holder = new THREE.Group();
           rig.marker = ai.marker ? ai.marker.clone(true) : null;
+          markers?.setTeam(rig.marker, team);
           prepareRig(rig);
           rig.holder.add(rig.model);
           group.add(rig.holder);
@@ -611,24 +626,23 @@
       return group;
     }
 
-    // Swap the procedural marker for the glTF paintball gun.
+    // Swap the simple marker for the modelled one.
     function attachGunModel(holder, opts) {
-      whenModelReady(GUN_MODEL_FILE, (entry) => {
-        const model = cloneModel(entry.template);
-        model.name = 'gunModel';
-        model.scale.setScalar(opts.scale);
-        model.position.set(opts.x, opts.y, opts.z);
-        model.traverse((o) => {
-          if (!o.isMesh) return;
-          o.userData.coverCull = !!opts.coverCull;
-          o.castShadow = !opts.firstPerson;
-          o.receiveShadow = true;
-        });
-        (opts.hide || []).forEach((o) => { if (o) o.visible = false; });
-        holder.add(model);
-        if (opts.tip) opts.tip.position.set(opts.tipX, opts.tipY, opts.tipZ);
-        if (opts.onReady) opts.onReady(model);
+      if (!markers) return;
+      const model = opts.firstPerson ? kit.place(holder, 'marker', 0, 0, 0, { team: MY_TEAM === 'blue' ? 0x1747c8 : 0xd2161c }) : markers.third(opts.team);
+      model.scale.setScalar(opts.scale);
+      model.position.set(opts.x, opts.y, opts.z);
+      model.traverse((o) => {
+        if (!o.isMesh) return;
+        o.userData.coverCull = !!opts.coverCull;
+        o.castShadow = !opts.firstPerson;
+        o.receiveShadow = true;
+        o.frustumCulled = !opts.firstPerson;
       });
+      (opts.hide || []).forEach((o) => { if (o) o.visible = false; });
+      holder.add(model);
+      if (opts.tip) opts.tip.position.set(opts.tipX, opts.tipY, opts.tipZ);
+      if (opts.onReady) opts.onReady(model);
     }
     const SELECTED_SKIN = readSelectedSkin();
     let extraBots = []; // ally + 2nd-enemy bots for 2v2
@@ -823,6 +837,7 @@
       use: false,
       shotRequests: 0,
       firing: false,
+      ads: false,
       crouchKey: false,
       ax: 0,
       az: 0,
@@ -982,6 +997,7 @@
     document.body.appendChild(renderer.domElement);
     const look = await createLook({ renderer, scene, quality: { shadow: 2048 } });
     const kit = await createKit();
+    const markers = dressMarker(kit);
     const textureLibrary = createRealTextures();
     const skinTextureLoader = new THREE.TextureLoader();
     skinTextureLoader.crossOrigin = 'anonymous';
@@ -7717,7 +7733,7 @@
       [markerBody, markerReg, barrel, hopper].forEach((part) => addMesh(part, aiInst.marker));
       aiInst.marker.add(aiInst.markerBarrelTip);
       attachGunModel(aiInst.marker, {
-        scale: 1, x: 0.02, y: -0.2, z: -0.1,
+        scale: 1, x: 0.02, y: -0.2, z: -0.1, team: team || 'blue',
         hide: [markerBody, markerReg, barrel, hopper],
         tip: aiInst.markerBarrelTip, tipX: 0.02, tipY: 0.135, tipZ: -0.48
       });
@@ -8134,7 +8150,7 @@
       document.getElementById('bootMode').textContent = (searchDestroy.enabled ? 'Search and Destroy' : 'Elimination') + ', ' + GAME_MODE + (MULTIPLAYER ? '' : ', ' + level + ' bots');
       el.style.backgroundImage = 'url(img/maps/' + state.selectedMap + '.webp)';
       const jobs = [];
-      const files = new Set([GUN_MODEL_FILE, ...SKINS.map((s) => s.model)].filter(Boolean));
+      const files = new Set([...SKINS.map((s) => s.model)].filter(Boolean));
       files.forEach((file) => jobs.push(loadModelAsset(file).promise));
       const frame = () => new Promise((done) => requestAnimationFrame(() => setTimeout(done, 0)));
       let ready = 0;
@@ -8428,8 +8444,11 @@
     function reportHit(p, victimId) {
       const shooterId = p.shotData?.shooterId || '', me = localParticipantId(), byBot = shooterId.startsWith('bot-');
       if (!(shooterId === me || byBot && (victimId === me || isHost() && victimId.startsWith('bot-')))) return;
-      paint.burst(p.team, p.pos.x, p.pos.y, p.pos.z, 0, 0.4, 0, 26, 1.3);
       multiplayer.socket.emit('player_hit', { code: ROOM_CODE, shooterId, victimId, at: vectorPlain(p.pos) });
+      const hurt = fighterById(victimId);
+      if (hurt) ontoBody(p.pos, hurt.position.y, hurt.tacticalHeight || hurt.height); else ontoBody(p.pos, player.root.position.y, player.height);
+      paint.explode(p.team, p.pos.x, p.pos.y, p.pos.z, p.vel.x, p.vel.y, p.vel.z, (hurt ? hurt.position.y : player.root.position.y) || 0);
+
     }
 
     function netHit({ shooterId, victimId, shot, result }) {
@@ -8437,6 +8456,7 @@
       if (!isMe && !inst || isMe && state.playerEliminated) return;
       const victimTeam = isMe ? MY_TEAM : inst.team, killerTeam = otherTeam(victimTeam);
       const victimName = isMe ? MY_USERNAME : inst.actorName, killerName = mine ? MY_USERNAME : shooter ? shooter.actorName : '';
+      if (shot && shot.impactPosition) { if (isMe) ontoBody(shot.impactPosition, player.root.position.y, player.height); else ontoBody(shot.impactPosition, inst.position.y, inst.tacticalHeight || inst.height); }
       if (shooterId) addKillFeedEntry(killerName, killerTeam, victimName, victimTeam);
       if (mine) { matchStats.shotsHit += 1; matchStats.eliminations += 1; flashHitmarker(); playEliminationAudio('shooter'); }
       if (isMe) {
@@ -8450,7 +8470,11 @@
         if (inst === ai) state.aiEliminated = true; else inst.eliminated = true;
         inst.visual.death = 0;
         inst.visual.deathActive = true;
-        [inst.splat, inst.limbs && inst.limbs.splat2].forEach((s) => { if (s) { s.material = getTeamMaterials(killerTeam).paint; s.visible = !!shooterId; } });
+        if (shooterId) {
+          const at = shot?.impactPosition, d = shot?.direction;
+          markBody(inst, killerTeam, at || { y: (inst.position.y || 0) + 1.2 }, d);
+          if (!mine && at && d) paint.explode(killerTeam, at.x, at.y, at.z, d.x, d.y, d.z, inst.position.y || 0);
+        } else hideBodyPaint(inst);
       }
       const mate = isMe && allyBotInst();
       if (!result) {
@@ -8486,6 +8510,7 @@
       const teamMats = getTeamMaterials(team);
       aiInst.modelTeam = team;
       setRigTeam(aiInst.rig, team);
+      markers?.setTeam(aiInst.marker, team);
       aiInst.group.traverse((child) => {
         if (!child.isMesh || child === aiInst.splat || child === aiInst.limbs?.splat2) return;
         if (child.userData && child.userData.teamSlot && teamMats[child.userData.teamSlot]) {
@@ -8552,6 +8577,7 @@
       };
       tap('touchJumpBtn', pressJump);
       tap('touchCrouchBtn', () => { if (tryStartSlide()) return; input.crawl = false; input.crouch = !input.crouch; });
+      tap('touchAimBtn', () => { input.ads = !input.ads; });
       tap('touchReloadBtn', () => handleReloadKey(true, false));
       tap('touchUseBtn', () => { input.use = true; }, () => { input.use = false; });
       tap('touchPauseBtn', showPauseMenu);
@@ -8593,6 +8619,8 @@
       if (press(4) || release(4)) input.peekLeft = held[4];
       if (press(5) || release(5)) input.peekRight = held[5];
       if (press(12) || release(12)) input.use = held[12];
+      if (press(6)) pressAim(true);
+      if (release(6)) pressAim(false);
       if (press(7)) pressTrigger();
       if (release(7)) input.firing = false;
     }
@@ -8646,7 +8674,8 @@
       document.addEventListener('mousedown', (e) => {
         if (e.button === 0 && input.pointerLocked && !killCam.active && !isPaused()) pressTrigger();
       });
-      document.addEventListener('mouseup', (e) => { if (e.button === 0) input.firing = false; });
+      document.addEventListener('mousedown', (e) => { if (e.button === 2 && input.pointerLocked && !killCam.active && !isPaused()) pressAim(true); });
+      document.addEventListener('mouseup', (e) => { if (e.button === 0) input.firing = false; else if (e.button === 2) pressAim(false); });
       window.addEventListener('blur', releaseInputs);
       document.addEventListener('visibilitychange', () => { if (document.hidden) releaseInputs(); });
       document.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -8656,9 +8685,18 @@
     }
 
     function turnView(dx, dy) {
-      const zoom = settings.sens * camera.fov / 64;
+      const zoom = settings.sens * camera.fov / 64 * (1 + (settings.adsSens - 1) * viewmodel.state.ads);
       player.yaw -= dx * zoom;
       player.pitch = clamp(player.pitch - dy * zoom * (settings.invert ? -1 : 1), -1.36, 1.34);
+    }
+
+    // Hold (or toggle, in settings) to look down the sight.
+    function pressAim(down) {
+      if (settings.aim === 'toggle') { if (down) input.ads = !input.ads; } else input.ads = down;
+    }
+
+    function canAim() {
+      return input.ads && (state.phase === 'active' || state.phase === 'countdown') && !state.playerEliminated && !reload.active && !player.sliding && !player.diving && !isPaused() && _wallDistCache > 0.4 && !isSearchDestroyActionActive();
     }
 
     // Hold to keep firing. A click just before the marker is ready still counts.
@@ -8667,7 +8705,7 @@
     // Losing focus must never leave a key stuck down.
     function releaseInputs() {
       input.forward = input.backward = input.left = input.right = input.sprint = false;
-      input.peekLeft = input.peekRight = input.use = input.firing = input.crouchKey = false;
+      input.peekLeft = input.peekRight = input.use = input.firing = input.ads = input.crouchKey = false;
       input.ax = input.az = 0;
       reload.keyDown = false;
     }
@@ -9033,9 +9071,10 @@
         audio.updateRattle(false, false);
         return;
       }
+      updatePendingKillCam(dt);
       if (killCam.active) {
         updateKillCam(dt);
-        updateSplats(dt);
+        updateSplats(killCam.timer > KILL_CAM_IMPACT ? dt * 0.55 : dt);
         updateHud();
         return;
       }
@@ -9143,6 +9182,7 @@
     }
 
     function updateActiveRound(dt) {
+      if (killCam.pending) return; // the round is already decided
       if (!searchDestroy.enabled || searchDestroy.bombState !== 'planted') state.roundClock -= dt;
       updateReadyDelay(dt);
       updateSearchDestroy(dt);
@@ -9329,13 +9369,14 @@
         audio.updateRattle(false, false);
         return;
       }
-      const wantsSprint = moving && input.sprint && !input.crouch && !input.crawl && !input.firing && zAxis < -0.3;
+      const wantsSprint = moving && input.sprint && !input.crouch && !input.crawl && !input.firing && !input.ads && zAxis < -0.3;
       const sprintTarget = wantsSprint ? 1 : 0;
       const sprintTime = sprintTarget > player.sprintBlend ? 0.3 : 0.2;
       player.sprintBlend += (sprintTarget - player.sprintBlend) * damp(1.6 / sprintTime, dt);
       let speed = WALK_SPEED + (WALK_SPEED * SPRINT_MULTIPLIER - WALK_SPEED) * player.sprintBlend;
       if (input.crawl) speed = CRAWL_SPEED;
       else if (input.crouch) speed = CROUCH_SPEED;
+      speed *= 1 - 0.38 * viewmodel.state.ads * (input.crouch || input.crawl ? 0.5 : 1);
       const acceleration = !player.grounded ? AIR_ACCELERATION : moving ? 15 : 13;
       player.velocity.x += (tmpVecB.x * speed - player.velocity.x) * damp(acceleration, dt);
       player.velocity.z += (tmpVecB.z * speed - player.velocity.z) * damp(acceleration, dt);
@@ -9535,6 +9576,8 @@
     }
 
     let _wallDistCache = 0.6, _wallDistFrame = 0;
+    const ADS_ZOOM = 0.42; // how much of the view the sight takes away
+    let hipFov = settings.fov;
     function updateGun(dt, canMove) {
       const speed = Math.hypot(player.velocity.x, player.velocity.z);
       if ((_wallDistFrame++ & 3) === 0) _wallDistCache = distanceToWallAhead(0.75);
@@ -9552,14 +9595,20 @@
         tuck: clamp(1 - _wallDistCache / 0.75, 0, 1),
         landDip: player.landDip,
         strafe: canMove ? clamp((player.velocity.x * Math.cos(player.yaw) - player.velocity.z * Math.sin(player.yaw)) / WALK_SPEED, -1, 1) : 0,
+        ads: canAim(),
         show: !state.playerEliminated && !isSearchDestroyActionActive()
       });
       if (!killCam.active && !victoryCam.active) {
         const goal = settings.fov + (canMove && player.sprinting ? 4 : 0) + (player.sliding || player.diving ? 6 : 0);
-        if (Math.abs(goal - camera.fov) > 0.01) {
-          camera.fov += (goal - camera.fov) * damp(9, dt);
+        const ads = viewmodel.state.ads;
+        hipFov += (goal - hipFov) * damp(9, dt);
+        const fov = hipFov * (1 - ADS_ZOOM * ads * ads * (3 - 2 * ads));
+        if (Math.abs(fov - camera.fov) > 0.01) {
+          camera.fov = fov;
           camera.updateProjectionMatrix();
         }
+        const sighted = ads > 0.6;
+        if (sighted !== hudCache.ads) { hudCache.ads = sighted; ui.crosshair.classList.toggle('ads', sighted); document.getElementById('touchAimBtn')?.classList.toggle('on', sighted); }
       }
     }
 
@@ -9711,15 +9760,15 @@
           continue;
         }
         let bodyHit = false;
-        let bodyT = 2;
+        let bodyT = killCam.pending ? -1 : 2;
         let bodyTarget = 0;
         let bodyTargetExtraBot = null;
-        if (projectileCanHitOpponent(p) && projectileHitsAi(p)) {
+        if (bodyT > 0 && projectileCanHitOpponent(p) && projectileHitsAi(p)) {
           bodyHit = true;
           bodyT = segmentHitT;
           bodyTarget = 1;
         }
-        if (projectileCanHitLocalPlayer(p) && projectileHitsPlayer(p)) {
+        if (bodyT > 0 && projectileCanHitLocalPlayer(p) && projectileHitsPlayer(p)) {
           bodyHit = true;
           bodyT = segmentHitT;
           bodyTarget = 2;
@@ -9737,7 +9786,7 @@
         }
         const coverHit = findCoverHit(p);
         const coverT = coverHit ? segmentHitT : 2;
-        if (coverHit && coverT <= bodyT) {
+        if (coverHit && (coverT <= bodyT || killCam.pending)) {
           resolveCoverHit(p, coverT);
           deactivateProjectile(p);
           continue;
@@ -9752,9 +9801,10 @@
         if (bodyTarget === 1) {
           tmpVecA.copy(p.pos);
           p.pos.copy(p.prev).lerp(tmpVecA, bodyT);
+          ontoBody(p.pos, ai.position.y, ai.tacticalHeight || ai.height);
           const killingShot = shotWithImpact(p.shotData, p.pos);
           aiEliminated(p.pos, killingShot);
-          paint.burst('red', p.pos.x, p.pos.y, p.pos.z, 0, 0.4, 0, 26, 1.3);
+          paint.explode('red', p.pos.x, p.pos.y, p.pos.z, p.vel.x, p.vel.y, p.vel.z, ai.position.y || 0);
           deactivateProjectile(p);
           continue;
         }
@@ -9765,8 +9815,9 @@
         if (bodyTarget === 2) {
           tmpVecA.copy(p.pos);
           p.pos.copy(p.prev).lerp(tmpVecA, bodyT);
+          ontoBody(p.pos, player.root.position.y, player.height);
           playerEliminated(shotWithImpact(p.shotData, p.pos));
-          paint.burst('blue', p.pos.x, p.pos.y, p.pos.z, 0, 0.4, 0, 26, 1.3);
+          paint.explode('blue', p.pos.x, p.pos.y, p.pos.z, p.vel.x, p.vel.y, p.vel.z, player.root.position.y || 0);
           deactivateProjectile(p);
           continue;
         }
@@ -9774,7 +9825,10 @@
           const eb = bodyTargetExtraBot;
           eb.eliminated = true;
           eb.visual.deathActive = true;
-          paint.burst(p.team, p.pos.x, p.pos.y, p.pos.z, 0, 0.4, 0, 26, 1.3);
+          tmpVecA.copy(p.pos); p.pos.copy(p.prev).lerp(tmpVecA, bodyT);
+          ontoBody(p.pos, eb.position.y, eb.tacticalHeight || eb.height);
+          markBody(eb, p.team, p.pos, p.vel);
+          paint.explode(p.team, p.pos.x, p.pos.y, p.pos.z, p.vel.x, p.vel.y, p.vel.z, eb.position.y || 0);
           addKillFeedEntry(p.shotData?.shooterName || 'Bot', p.team, eb.role === 'ally' ? 'Teammate' : 'Bot', eb.team);
           if (p.shotData?.shooterId === 'local') { matchStats.shotsHit += 1; matchStats.eliminations += 1; flashHitmarker(); playEliminationAudio('shooter'); }
           if (searchDestroy.enabled) {
@@ -10258,6 +10312,32 @@
       if (Math.abs(inst.vx) + Math.abs(inst.vz) < 0.01) inst.vx = inst.vz = 0;
     }
 
+    // The hit shape is a little taller than the body, so paint from a high shot lands on the head instead of above it.
+    function ontoBody(at, y, height) { if (at) at.y = Math.min(at.y, (y || 0) + Math.max(0.35, height * 0.86)); return at; }
+
+    // Paint on the body itself, where the ball landed, facing the way it came from.
+    function markBody(inst, team, at, dir) {
+      const marks = [inst.splat, inst.limbs && inst.limbs.splat2], spine = inst.rig && inst.rig.bones.spine;
+      const d = dir || { x: 0, y: 0, z: 1 }, l = Math.hypot(d.x, d.z) || 1;
+      inst.hitDir = { x: d.x / l, z: d.z / l };
+      marks.forEach((s, i) => {
+        if (!s) return;
+        paint.decal(s, team, i); s.visible = true; s.scale.setScalar(i ? 0.22 : 0.4);
+        if (!spine || !at) return;
+        inst.group.updateWorldMatrix(true, true);
+        spine.getWorldPosition(tmpVecD);
+        const y = clamp(at.y, tmpVecD.y - 0.1, tmpVecD.y + 0.38), side = i ? 0.09 : 0;
+        tmpVecD.set(tmpVecD.x - inst.hitDir.x * 0.165 - inst.hitDir.z * side, y - i * 0.13, tmpVecD.z - inst.hitDir.z * 0.165 + inst.hitDir.x * side);
+        s.position.copy(spine.worldToLocal(tmpVecD));
+        markQ.setFromAxisAngle(tmpVecD.set(0, 1, 0), Math.atan2(-inst.hitDir.x, -inst.hitDir.z));
+        s.quaternion.copy(spine.getWorldQuaternion(markP)).invert().multiply(markQ);
+      });
+    }
+    function hideBodyPaint(inst) {
+      if (inst.splat) inst.splat.visible = false;
+      if (inst.limbs && inst.limbs.splat2) inst.limbs.splat2.visible = false;
+    }
+
     function startAiDeathVisual() {
       ai.visual.death = 0;
       ai.visual.deathActive = true;
@@ -10274,6 +10354,7 @@
       inst.group.position.y = inst.position.y || 0;
       if (!inst.rig) return;
       s.x = inst.position.x; s.y = inst.position.y || 0; s.z = inst.position.z; s.yaw = inst.group.rotation.y;
+      s.hit = inst.hitDir;
       s.fired = inst.justFired; inst.justFired = false;
       animate(inst.rig, dt, s);
     }
@@ -10445,8 +10526,7 @@
       const byTeammate = /^extrabot/.test(shotData?.shooterId || '');
       if (!byTeammate) { matchStats.shotsHit += 1; matchStats.eliminations += 1; flashHitmarker(); }
       const shooter = byTeammate ? 'Teammate' : 'You';
-      ai.splat.visible = true;
-      if (ai.limbs && ai.limbs.splat2) ai.limbs.splat2.visible = true;
+      markBody(ai, 'red', hitPos, shotData?.direction);
       startAiDeathVisual();
       addKillFeedEntry(shooter, 'red', 'Bot', 'blue');
       playEliminationAudio('shooter');
@@ -10600,7 +10680,28 @@
       });
     }
 
+    // The hit plays out live for a moment first, then the replay winds back to the shot.
     function startKillCam(options) {
+      if (killCam.active || killCam.pending || state.phase === 'matchOver') return false;
+      const killerTeam = options.killerTeam === 'blue' ? 'blue' : 'red';
+      killCam.pending = { left: HIT_LINGER, options: { ...options, shot: cloneShotData(options.shot) || latestShotForTeam(killerTeam), victimPosition: options.victimPosition?.clone(), impactPosition: options.impactPosition ? vectorPlain(options.impactPosition) : null } };
+      if (options.localVictim) { startDeathCamera(); showEliminatedOverlay(killerTeam); setText(ui.eliminatedSubtext, ''); }
+      return true;
+    }
+
+    function updatePendingKillCam(dt) {
+      const p = killCam.pending;
+      if (!p || (p.left -= dt) > 0) return;
+      killCam.pending = null;
+      const o = p.options;
+      if (o.localVictim) { camera.position.copy(deathCam.startPos); camera.rotation.copy(deathCam.startRot); deathCam.active = false; }
+      if (o.victimType !== 'player') { ai.visual.deathActive = false; hideBodyPaint(ai); const was = state.aiEliminated; state.aiEliminated = false; if (ai.rig) for (let i = 0; i < 10; i++) updateAiVisual(1 / 30, false, false); state.aiEliminated = was; }
+      if (beginKillCam(o)) return;
+      if (o.localVictim) { startDeathCamera(); showEliminatedOverlay(o.killerTeam); }
+      endRound(o.winner, o.message, o.sync);
+    }
+
+    function beginKillCam(options) {
       if (killCam.active || state.phase === 'matchOver') return false;
       const killerTeam = options.killerTeam === 'blue' ? 'blue' : 'red';
       const victimTeam = options.victimTeam === 'blue' ? 'blue' : 'red';
@@ -10692,8 +10793,8 @@
 
     function renderKillCamFrame(dt) {
       if (killCam.localVictim) updatePlayerKillCamProxy(dt);
-      if (killCam.timer < 1) renderKillCamShooterView();
-      else if (killCam.timer < 2) renderKillCamPaintballFollow();
+      if (killCam.timer < KILL_CAM_BALL) renderKillCamShooterView();
+      else if (killCam.timer < KILL_CAM_IMPACT) renderKillCamPaintballFollow();
       else renderKillCamImpact(dt);
     }
 
@@ -10704,12 +10805,16 @@
     }
 
     function renderKillCamShooterView() {
-      const t = clamp(killCam.timer, 0, 1);
+      const t = clamp(killCam.timer / KILL_CAM_BALL, 0, 1);
       gun.group.visible = killCam.killerIsLocal;
       killCamBall.visible = false;
       tmpVecA.copy(killCam.origin).addScaledVector(killCam.direction, -0.42);
       tmpVecA.y += 0.02 + Math.sin(t * Math.PI) * 0.035;
       tmpVecB.copy(killCam.origin).addScaledVector(killCam.direction, 32);
+      if (!killCam.killerIsLocal) { // over the shoulder of whoever fired
+        tmpVecA.addScaledVector(killCam.direction, -1.35 + t * 0.25);
+        tmpVecA.x -= killCam.direction.z * 0.55; tmpVecA.z += killCam.direction.x * 0.55; tmpVecA.y += 0.28;
+      }
       setReplayCamera(tmpVecA, tmpVecB, Math.sin(t * Math.PI * 5) * 0.006);
       camera.fov = 61 - t * 4;
       camera.updateProjectionMatrix();
@@ -10723,7 +10828,7 @@
     }
 
     function renderKillCamPaintballFollow() {
-      const t = clamp(killCam.timer - 1, 0, 1);
+      const t = clamp((killCam.timer - KILL_CAM_BALL) / (KILL_CAM_IMPACT - KILL_CAM_BALL), 0, 1);
       const travel = clamp(t * KILL_CAM_SLOW_MO + t * t * (1 - KILL_CAM_SLOW_MO), 0, 1);
       gun.group.visible = false;
       killCamTrajectoryPoint(travel, tmpVecA);
@@ -10746,33 +10851,32 @@
     }
 
     function renderKillCamImpact(dt) {
-      const t = clamp(killCam.timer - 2, 0, 1);
+      const t = clamp((killCam.timer - KILL_CAM_IMPACT) / (KILL_CAM_DURATION - KILL_CAM_IMPACT), 0, 1);
       gun.group.visible = false;
       if (!killCam.impactStarted) {
         killCam.impactStarted = true;
-        if (killCam.victimType !== 'player') startAiDeathVisual();
+        if (killCam.victimType !== 'player') { startAiDeathVisual(); markBody(ai, killCam.killerTeam, killCam.impactPosition, killCam.direction); }
+        const at = killCam.impactPosition, d = killCam.direction;
+        paint.explode(killCam.killerTeam, at.x, at.y, at.z, d.x, d.y, d.z, killCam.localVictim ? player.root.position.y : ai.position.y || 0);
+        audio.splat();
       }
       if (killCam.victimType !== 'player') updateAiVisual(dt, false, false);
-      if (t < 0.16) {
-        killCamBall.visible = true;
-        killCamBall.position.copy(killCam.impactPosition);
-      } else {
-        killCamBall.visible = false;
-      }
+      killCamBall.visible = false;
       tmpVecD.set(0, 1, 0);
       tmpVecC.crossVectors(killCam.direction, tmpVecD);
       if (tmpVecC.lengthSq() <= 0.000001) tmpVecC.set(1, 0, 0);
       tmpVecC.normalize();
-      const shake = Math.sin(killCam.timer * 92) * 0.08 * (1 - t);
-      const pullback = 1.25 + t * 3.7;
+      const shake = Math.sin(killCam.timer * 92) * 0.05 * Math.pow(1 - t, 4);
+      const wide = 1 - Math.pow(1 - t, 3), pullback = 2.1 + wide * 1.5;
       tmpVecA.copy(killCam.impactPosition)
         .addScaledVector(killCam.direction, -pullback)
-        .addScaledVector(tmpVecC, shake);
-      tmpVecA.y += 0.42 + t * 0.82 + Math.abs(shake) * 0.55;
+        .addScaledVector(tmpVecC, shake + 0.9 + wide * 1.0);
+      tmpVecA.y += 0.15 + wide * 0.45;
       tmpVecB.copy(killCam.victimPosition).lerp(killCam.impactPosition, 0.42);
-      tmpVecB.y += 0.24 * (1 - t);
+      tmpVecB.addScaledVector(killCam.direction, wide * 0.5);
+      tmpVecB.y -= wide * 0.75;
       setReplayCamera(tmpVecA, tmpVecB, shake * 0.14);
-      camera.fov = 54 + t * 6 + Math.abs(shake) * 18;
+      camera.fov = 46 + wide * 8;
       camera.updateProjectionMatrix();
     }
 
@@ -10785,12 +10889,14 @@
       resetKillCam();
       if (localVictim) {
         startDeathCamera();
+        deathCam.timer = deathCam.duration; // already seen going down
         showEliminatedOverlay(killerTeam);
       }
       endRound(winner, message, sync);
     }
 
     function resetKillCam() {
+      killCam.pending = null;
       if (killCam.cameraDetached) {
         (killCam.savedCameraParent || player.root).attach(camera);
         camera.position.copy(killCam.savedCameraPosition);
@@ -11780,8 +11886,12 @@
     function flashHitmarker() {
       if (!ui.hitmarker) return;
       clearTimeout(hitmarkerTimeout);
+      ui.hitmarker.classList.remove('flash');
+      void ui.hitmarker.offsetWidth;
       ui.hitmarker.classList.add('flash');
-      hitmarkerTimeout = setTimeout(() => ui.hitmarker.classList.remove('flash'), 90);
+      cameraShake.decay = Math.max(cameraShake.decay, 0.35);
+      if (navigator.vibrate && input.touch) navigator.vibrate(35);
+      hitmarkerTimeout = setTimeout(() => ui.hitmarker.classList.remove('flash'), 700);
     }
 
     function resetMatchStats() {
@@ -11871,8 +11981,8 @@
     function updatePlayerKillCamProxy(dt) {
       const g = playerKillCamProxy, rig = g && g.userData.rig;
       if (!rig) return;
-      const out = killCam.timer >= 2;
-      const pose = { x: g.position.x, y: g.position.y, z: g.position.z, yaw: g.rotation.y, crouch: input.crouch ? 1 : 0, prone: input.crawl ? 1 : 0, slide: 0, air: 0, aiming: !out, pitch: 0, dead: out, reload: 0 };
+      const out = killCam.timer >= KILL_CAM_IMPACT;
+      const pose = { x: g.position.x, y: g.position.y, z: g.position.z, yaw: g.rotation.y, crouch: input.crouch ? 1 : 0, prone: input.crawl ? 1 : 0, slide: 0, air: 0, aiming: !out, pitch: 0, dead: out, hit: killCam.direction, reload: 0 };
       if (!playerKillCamProxyAnim.t) { playerKillCamProxyAnim.t = 1; for (let i = 0; i < 20; i++) animate(rig, 1 / 30, pose); }
       else animate(rig, dt, pose);
     }
@@ -11889,6 +11999,8 @@
       startMatch,
       getFps: () => ({ current: state.fps, average: state.fpsAverage, ceiling: state.fpsCeiling }),
       shoot: tryShootPlayer,
+      // Fire a ball at the player from the bot's place, for the test scripts.
+      hurt() { const o = new THREE.Vector3(ai.position.x, 1.4 + (ai.position.y || 0), ai.position.z), d = player.bodyCenter.clone(); d.y = (player.root.position.y || 0) + 1.3; d.sub(o).normalize(); fireProjectile('blue', o, d, recordShotData({ origin: o, direction: d, shooterPosition: ai.position, shooterRotation: { x: 0, y: 0, z: 0 }, team: 'blue', shooterId: 'ai', shooterName: 'Bot' })); },
       input,
       projectiles,
       activeColliders,

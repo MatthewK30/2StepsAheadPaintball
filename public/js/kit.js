@@ -6,7 +6,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 export async function createKit() {
   const parts = {};
-  await Promise.all(['kit', 'extras'].map(async (file) => {
+  await Promise.all(['kit', 'extras', 'marker', 'hands'].map(async (file) => {
     try {
       const gltf = await new GLTFLoader().loadAsync('models/' + file + '.glb');
       gltf.scene.updateMatrixWorld(true);

@@ -1,7 +1,7 @@
 // Player settings, shared by the home page and the game, kept in this browser only.
 const KEY = 'pbSettings';
-export const DEFAULTS = Object.freeze({ sens: 1, fov: 64, volume: 0.8, quality: 'auto', invert: false, crouch: 'hold', assist: true, perf: false });
-const RANGE = { sens: [0.2, 3], fov: [55, 80], volume: [0, 1] };
+export const DEFAULTS = Object.freeze({ sens: 1, fov: 64, volume: 0.8, quality: 'auto', invert: false, crouch: 'hold', aim: 'hold', adsSens: 1, assist: true, perf: false });
+const RANGE = { sens: [0.2, 3], fov: [55, 80], adsSens: [0.3, 2], volume: [0, 1] };
 export function loadSettings() {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (_) { saved = {}; }
@@ -13,6 +13,7 @@ export function loadSettings() {
   }
   if (!['auto', 'high', 'low'].includes(out.quality)) out.quality = 'auto';
   if (!['hold', 'toggle'].includes(out.crouch)) out.crouch = 'hold';
+  if (!['hold', 'toggle'].includes(out.aim)) out.aim = 'hold';
   return out;
 }
 export function saveSettings(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (_) { /* private mode */ } }
