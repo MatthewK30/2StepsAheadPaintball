@@ -1,0 +1,29 @@
+/* Colours, type, buttons and settings used by both pages. */
+:root{--red:#e3161f;--red-lit:#ff4a4a;--blue:#2470ff;--blue-lit:#5a96ff;--ink:#090b0f;--panel:rgba(12,15,20,.72);--line:rgba(255,255,255,.12);--text:#f2f5f8;--dim:#9aa6b4;--gold:#ffc23d;--head:'Bebas Neue',Impact,sans-serif;--body:'Rajdhani',system-ui,sans-serif;--ease:cubic-bezier(.2,.8,.2,1);
+--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px)}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;background:var(--ink);color:var(--text);font-family:var(--body);font-weight:600;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font-family:var(--head);border:0;cursor:pointer;color:var(--text);background:none;text-transform:uppercase}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:4px 28px 0;font-size:24px;letter-spacing:.06em;background:var(--red);clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);transition:background .18s,transform .18s var(--ease)}
+.btn:hover{background:#f62a32;transform:translateY(-2px)}.btn:active{transform:scale(.97)}
+.btn.ghost{background:rgba(255,255,255,.1)}.btn.ghost:hover{background:rgba(255,255,255,.18)}
+
+/* settings rows */
+.settings{display:grid;gap:18px}
+.setting{display:grid;grid-template-columns:1fr auto;gap:8px 16px;align-items:center;font-size:18px}
+.setting output{color:var(--dim);font-variant-numeric:tabular-nums}
+.setting input[type=range]{grid-column:1/-1;width:100%;height:24px;margin:0;-webkit-appearance:none;appearance:none;background:none;cursor:pointer}
+.setting input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--red) var(--fill,50%),rgba(255,255,255,.2) 0)}
+.setting input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7.5px;border-radius:50%;background:#fff}
+.setting input[type=range]::-moz-range-track{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--red) var(--fill,50%),rgba(255,255,255,.2) 0)}.setting input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:#fff}
+.seg{display:flex;padding:3px;border-radius:8px;background:rgba(255,255,255,.1)}
+.seg button{min-height:34px;padding:1px 14px 0;border-radius:6px;font:600 16px var(--body);text-transform:none;color:var(--dim);transition:background .18s,color .18s}.seg button.selected{background:#fff;color:#0b0e13}
+.switch{position:relative;width:48px;height:28px}.switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.switch i{display:block;height:100%;border-radius:14px;background:rgba(255,255,255,.2);pointer-events:none;transition:background .2s}.switch i::after{content:"";display:block;width:22px;height:22px;margin:3px;border-radius:50%;background:#fff;transform:translateY(3px);transition:transform .22s var(--ease)}
+.switch input:checked+i{background:var(--red)}.switch input:checked+i::after{transform:translate(20px,3px)}.switch input:focus-visible+i{outline:2px solid #fff;outline-offset:2px}
+
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}

@@ -1,0 +1,152 @@
+/* In-game screens. Loads after css/shared.css. */
+html,body{overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+
+/* loading and ready */
+#boot{position:fixed;inset:0;z-index:30;display:grid;align-content:end;padding:clamp(24px,5vw,72px);background:#090b0f center/cover no-repeat;transition:opacity .45s,visibility .45s}
+#boot::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(6,8,11,.94) 0,rgba(6,8,11,.45) 45%,rgba(6,8,11,.15))}
+#boot.done{opacity:0;visibility:hidden}
+#boot>*{position:relative}
+#bootMap{margin:0;font:400 clamp(56px,11vw,150px)/.84 var(--head);letter-spacing:.005em}
+#bootMode{margin:10px 0 22px;color:var(--dim);font-size:20px}
+.bootRow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:22px 40px;min-height:56px}
+.bootKeys{display:flex;flex-wrap:wrap;gap:12px 22px;color:var(--dim);font-size:17px}
+.bootKeys span{display:flex;align-items:center;gap:8px}
+kbd{min-width:28px;padding:2px 7px 1px;border:1px solid rgba(255,255,255,.28);border-bottom-width:3px;border-radius:5px;color:#fff;font:600 15px/1.35 var(--body);text-align:center}
+#bootBar{width:min(260px,60vw);height:4px;background:rgba(255,255,255,.16);overflow:hidden}
+#bootBar i{display:block;height:100%;background:var(--red);transform:scaleX(var(--p,0));transform-origin:0 0;transition:transform .35s var(--ease)}
+#bootPlay{animation:rise .4s var(--ease) both}
+.touch .bootKeys{display:none}
+
+/* heads-up display */
+#hud{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .25s}
+#hud.visible{opacity:1}
+#topHud{position:absolute;top:calc(14px + var(--st));left:50%;transform:translateX(-50%);display:grid;grid-template-columns:auto auto auto;align-items:center;justify-items:center;text-shadow:0 2px 8px rgba(0,0,0,.55)}
+.teamScore{position:relative;min-width:62px;padding:5px 14px 1px;font:400 38px/1 var(--head);text-align:center;background:var(--red)}
+.teamScore.red{clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,10px 100%)}.teamScore.blue{background:#1c5fe6;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,10px 100%)}
+.teamScore.pop{animation:pop .5s var(--ease)}
+#timer{min-width:104px;padding:2px 12px 0;font:400 46px/1 var(--head);text-align:center;font-variant-numeric:tabular-nums}
+#timer.sdUrgent{color:var(--red-lit)}
+#roundInfo{grid-column:1/-1;margin-top:3px;font-size:14px;color:rgba(255,255,255,.86)}
+#leaveGameBtn{position:absolute;top:calc(16px + var(--st));left:calc(16px + var(--sl));width:44px;height:44px;display:grid;place-items:center;pointer-events:auto;border-radius:10px;background:rgba(9,11,15,.42);transition:background .18s}
+#leaveGameBtn:hover{background:rgba(9,11,15,.75)}#leaveGameBtn svg{width:18px;fill:#fff}
+#minimap{position:absolute;top:calc(16px + var(--st));right:calc(16px + var(--sr));width:180px}
+.miniField{position:relative;width:180px;height:120px;overflow:hidden;border-radius:10px;background:rgba(9,11,15,.55);box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+#miniLayout{position:absolute;inset:0;width:100%;height:100%;opacity:.86}
+#miniPlayer{position:absolute;width:0;height:0;border:6px solid transparent;border-top:0;border-bottom:13px solid #fff;filter:drop-shadow(0 0 2px #000);z-index:3}
+#miniOpponent,#miniExtraBot0,#miniExtraBot1{position:absolute;width:9px;height:9px;border-radius:50%;border:1.5px solid #fff;transform:translate(-50%,-50%);z-index:2}
+#miniBomb{position:absolute;display:none;width:16px;height:16px;border-radius:50%;background:var(--gold);color:#201400;font:700 11px/16px var(--body);text-align:center;transform:translate(-50%,-50%);z-index:4}
+.netInfo{display:flex;justify-content:flex-end;gap:10px;margin-top:6px;font-size:13px;color:rgba(255,255,255,.8);text-shadow:0 1px 3px #000}
+#perf{display:none}#pingDisplay{display:none}#pingDisplay.visible{display:block}
+#killFeed{position:absolute;top:calc(172px + var(--st));right:calc(16px + var(--sr));display:grid;gap:6px;justify-items:end}
+.killFeedItem{display:flex;align-items:center;gap:9px;max-width:290px;padding:4px 11px 3px;font-size:16px;border-radius:6px;background:rgba(9,11,15,.58);animation:slideIn .3s var(--ease);transition:opacity .4s,transform .4s}
+.killFeedItem.fading{opacity:0;transform:translateX(16px)}
+.killFeedName{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:110px}.killFeedName.red{color:#ff6b6b}.killFeedName.blue{color:#7fb0ff}
+.killFeedPaintball{order:1;width:11px;height:11px;border-radius:50%;background:var(--red)}.killFeedPaintball.blue{background:var(--blue)}.killFeedArrow{display:none}.killFeedName:last-child{order:2}
+#ammoHud{position:absolute;right:calc(26px + var(--sr));bottom:calc(20px + var(--sb));display:grid;justify-items:end;gap:7px;text-shadow:0 2px 8px rgba(0,0,0,.7)}
+#ammoText{font:400 62px/.8 var(--head);font-variant-numeric:tabular-nums;transition:color .2s}
+#ammoText small{font-size:26px;color:rgba(255,255,255,.72)}
+#ammoText.low{color:var(--gold)}#ammoText.empty{color:var(--red-lit);animation:pulse .7s infinite alternate}
+#podIcons{display:flex;gap:5px}
+.podIcon{position:relative;width:13px;height:26px;border-radius:4px 4px 6px 6px;overflow:hidden;background:rgba(9,11,15,.55);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.75)}
+.podIcon::after{content:"";position:absolute;inset:auto 3px 3px;height:calc((100% - 6px)*var(--f,1));border-radius:2px;background:var(--team,var(--red-lit));transition:height .15s}
+#cooldownWrap{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;opacity:0;border-radius:50%;background:conic-gradient(#fff var(--reload-progress,0%),rgba(255,255,255,.2) 0);-webkit-mask:radial-gradient(circle,transparent 27px,#000 28px);mask:radial-gradient(circle,transparent 27px,#000 28px);transition:opacity .15s}
+#cooldownWrap.active{opacity:.95}
+#crosshair{position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%);transition:opacity .15s}
+.chLine,.chDot,.chXLine{position:absolute;background:var(--ch-color,#fff);box-shadow:0 0 0 .5px rgba(0,0,0,.6)}
+.chLine.top,.chLine.bottom{left:21px;width:2px;height:10px}.chLine.left,.chLine.right{top:21px;width:10px;height:2px}
+.chLine.top{top:calc(3px - var(--gap,0px))}.chLine.bottom{bottom:calc(3px - var(--gap,0px))}.chLine.left{left:calc(3px - var(--gap,0px))}.chLine.right{right:calc(3px - var(--gap,0px))}
+.chDot{left:20px;top:20px;width:4px;height:4px;border-radius:50%}
+.chRing{position:absolute;left:10px;top:10px;width:24px;height:24px;border:2px solid var(--ch-color,#fff);border-radius:50%}
+.chXLine{left:21px;top:15px;width:2px;height:14px}
+#hitmarker{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;opacity:0;transform:rotate(45deg) scale(.7)}
+#hitmarker.flash{animation:hit .32s var(--ease)}
+#hitmarker::before,#hitmarker::after{content:"";position:absolute;background:linear-gradient(90deg,#fff 32%,transparent 32% 68%,#fff 68%);inset:13.5px 0}
+#hitmarker::after{transform:rotate(90deg)}
+#centerMessage{position:absolute;left:50%;top:27%;transform:translate(-50%,-50%) scale(.94);display:grid;justify-items:center;gap:4px;width:min(92vw,900px);text-align:center;opacity:0;transition:opacity .2s,transform .3s var(--ease);text-shadow:0 3px 18px rgba(0,0,0,.6)}
+#centerMessage.visible{opacity:1;transform:translate(-50%,-50%)}
+.announceMain{font:400 clamp(44px,8vw,92px)/.9 var(--head)}.announceMain.num{font-size:clamp(90px,17vw,190px);animation:pop .5s var(--ease)}
+.announceMeta{font-size:18px;color:rgba(255,255,255,.88)}
+#lockHint{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);padding:9px 18px 7px;border-radius:8px;font-size:18px;background:rgba(9,11,15,.7);opacity:0;transition:opacity .25s}
+#lockHint.visible{opacity:1}.touch #lockHint{display:none}
+#teamImbalanceBanner{position:absolute;top:calc(118px + var(--st));left:50%;transform:translateX(-50%);display:none;padding:7px 16px 5px;border-radius:8px;background:rgba(9,11,15,.75);font-size:16px}#teamImbalanceBanner.visible{display:block}
+#reconnectOverlay{position:absolute;inset:0;display:none;place-items:center;background:rgba(6,8,11,.6);font:400 44px var(--head)}#reconnectOverlay.visible{display:grid}
+
+/* search and destroy */
+#sdCarrierBanner,#bombStatusBox{position:absolute;left:50%;transform:translateX(-50%);display:none;white-space:nowrap}
+#sdCarrierBanner{top:calc(146px + var(--st));font-size:17px;padding:4px 14px 2px;border-radius:6px;background:var(--gold);color:#1c1200}#sdCarrierBanner.visible{display:block}
+#bombStatusBox{top:calc(108px + var(--st));font-size:16px;padding:4px 14px 2px;border-radius:6px;background:rgba(9,11,15,.62);color:var(--gold)}#bombStatusBox.visible{display:block}
+#sdProgress{position:absolute;left:50%;top:50%;width:150px;height:150px;display:none;place-items:center;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(9,11,15,.8) 61%,transparent 62%),conic-gradient(var(--sd-progress-color,var(--red)) var(--sd-progress,0%),rgba(255,255,255,.2) 0)}#sdProgress.active{display:grid}
+#sdProgressText{font:400 28px/1 var(--head)}
+#sdScreenPulse,#sdFlash{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0}
+#sdScreenPulse.active{opacity:1;animation:edge .55s ease-in-out infinite alternate}#sdFlash.flash{animation:boom .8s ease-out}
+
+/* hit on the goggles */
+#eliminatedOverlay{position:fixed;inset:0;z-index:9;display:none;overflow:hidden;pointer-events:none;--hit-color:var(--blue);--impact-x:50%;--impact-y:42%}
+#eliminatedOverlay.visible{display:block}
+#eliminatedOverlay::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,transparent 30%,rgba(0,0,0,.72));animation:fade .4s both}
+.lensSplat{position:absolute;left:var(--impact-x);top:var(--impact-y);width:min(74vh,74vw);aspect-ratio:1;margin:calc(min(74vh,74vw)/-2);background:radial-gradient(circle at 36% 30%,rgba(255,255,255,.55),transparent 16%),radial-gradient(circle at 60% 62%,rgba(0,0,0,.3),transparent 55%),var(--hit-color);-webkit-mask:var(--splat) 0 0/200% 200%;mask:var(--splat) 0 0/200% 200%;opacity:.94;animation:splat .24s cubic-bezier(.1,.9,.2,1) both}
+.lensSplat.b{width:34vh;margin:-6vh 0 0 24vh;-webkit-mask-position:100% 0;mask-position:100% 0;animation-delay:.05s}.lensSplat.c{width:26vh;margin:-34vh 0 0 -44vh;-webkit-mask-position:0 100%;mask-position:0 100%;animation-delay:.08s}
+.eliminatedTextWrap{position:absolute;inset:auto 0 9%;text-align:center;text-shadow:0 3px 18px rgba(0,0,0,.8);animation:rise .5s .15s var(--ease) both}
+#eliminatedTitle{font:400 clamp(70px,12vw,140px)/.85 var(--head)}#eliminatedSubtext{margin-top:6px;font-size:20px;color:rgba(255,255,255,.9)}
+#hitFlash{position:fixed;inset:0;z-index:11;pointer-events:none;opacity:0;background:#fff}#hitFlash.fire{animation:flash .28s ease-out}
+#impactRing{display:none}
+
+/* kill cam */
+#killCamOverlay{position:fixed;inset:0;z-index:10;display:none;pointer-events:none;--killcam-color:var(--red);--victim-color:var(--blue)}
+#killCamOverlay.visible{display:block}
+#killCamOverlay::after{content:"";position:absolute;inset:0;background:#000;opacity:0;transition:opacity .28s}#killCamOverlay.fading::after{opacity:1}
+.killCamLetterbox{position:absolute;left:0;right:0;height:9vh;background:#05070a}.killCamLetterbox.top{top:0;animation:barTop .4s var(--ease)}.killCamLetterbox.bottom{bottom:0;animation:barBot .4s var(--ease)}
+.killCamLine{position:absolute;left:0;right:0;bottom:calc(9vh + 18px);display:flex;justify-content:center;align-items:center;gap:16px;font:400 clamp(30px,5vw,54px)/1 var(--head);text-shadow:0 3px 14px rgba(0,0,0,.7);animation:rise .4s .1s var(--ease) both}
+.killCamLine i{width:22px;height:22px;border-radius:50%;background:var(--killcam-color)}
+.killCamProgressTrack{position:absolute;left:0;right:0;bottom:9vh;height:3px;background:rgba(255,255,255,.15)}#killCamProgress{height:100%;background:var(--killcam-color);transform-origin:0 0}
+.killCamSkip{position:absolute;right:24px;bottom:calc(4.5vh - 10px);font-size:16px;color:var(--dim)}.touch .killCamSkip{display:none}
+#killCamSplat{display:none}
+
+/* pause and results */
+#pauseScreen,#matchScreen{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:20px;overflow:auto;background:rgba(6,8,11,.74);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.pausePanel{display:grid;grid-template-columns:auto minmax(280px,380px);gap:36px clamp(36px,7vw,96px);align-items:center;animation:rise .35s var(--ease)}
+.pausePanel h2{margin:0 0 18px;font:400 clamp(60px,9vw,110px)/.85 var(--head)}
+.pauseNav{display:grid;gap:12px;justify-items:start}.pauseNav .btn{min-width:230px}
+#matchScreen{--winner-color:var(--red);--winner-rgb:227,22,31;background:linear-gradient(0deg,rgba(6,8,11,.92),rgba(6,8,11,.35) 60%,rgba(6,8,11,.6))}
+.matchPanel{position:relative;z-index:2;align-self:end;width:min(1080px,100%);padding-bottom:4vh;animation:rise .7s .15s var(--ease) both}
+#matchWinner{font:400 clamp(66px,13vw,176px)/.84 var(--head);color:#fff!important}
+#matchWinner::before{content:"";display:block;width:74px;height:8px;margin-bottom:18px;background:var(--winner-color);transform-origin:0 0;animation:grow .6s .5s var(--ease) both}
+#matchCopy{margin:10px 0 24px;font-size:26px;color:rgba(255,255,255,.9)}
+.matchStats{display:flex;flex-wrap:wrap;gap:12px 44px;margin-bottom:28px}
+.matchStatItem{display:grid}.matchStatVal{font:400 46px/1 var(--head)}.matchStatLabel{font-size:16px;color:var(--dim)}
+.overlayActions{display:flex;flex-wrap:wrap;gap:12px;transition:opacity .35s,transform .35s var(--ease)}
+#matchScreen.cinematic .overlayActions{opacity:0;pointer-events:none;transform:translateY(12px)}#matchScreen.cinematic.actionsReady .overlayActions{opacity:1;pointer-events:auto;transform:none}
+.victoryConfetti{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.victoryConfetti span{position:absolute;top:-6%;left:var(--x,50%);width:var(--h,14px);height:var(--h,14px);border-radius:50%;background:var(--c,var(--winner-color));opacity:0;animation:drop var(--d,2.6s) ease-in var(--delay,0s)}
+
+/* touch */
+#touchControls{position:fixed;inset:0;z-index:6;pointer-events:none}
+#touchControls>*{pointer-events:auto;touch-action:none}
+#touchMoveZone{position:absolute;inset:22% 55% 0 0}#touchAimZone{position:absolute;inset:14% 0 0 45%}
+#touchMoveBase{position:fixed;left:calc(96px + var(--sl));top:calc(100% - 104px - var(--sb));width:116px;height:116px;margin:-58px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(9,11,15,.2);pointer-events:none!important;opacity:.6;transition:opacity .2s,border-color .2s}
+#touchMoveBase.live{opacity:1}#touchMoveBase.sprint{border-color:var(--red-lit)}
+#touchMoveStick{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:rgba(255,255,255,.8)}
+.tbtn{position:absolute;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:rgba(9,11,15,.45);border:1.5px solid rgba(255,255,255,.4);transition:transform .1s,background .1s}
+.tbtn svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.tbtn.down,.tbtn:active{transform:scale(.9);background:rgba(255,255,255,.3)}
+#touchFireBtn{right:calc(34px + var(--sr));bottom:calc(74px + var(--sb));width:84px;height:84px;background:rgba(227,22,31,.72)}#touchFireBtn svg{width:34px;height:34px}
+#touchJumpBtn{right:calc(26px + var(--sr));bottom:calc(172px + var(--sb))}#touchCrouchBtn{right:calc(132px + var(--sr));bottom:calc(30px + var(--sb))}#touchReloadBtn{right:calc(136px + var(--sr));bottom:calc(112px + var(--sb))}#touchUseBtn{right:calc(100px + var(--sr));bottom:calc(196px + var(--sb));color:#fff;font-size:18px}
+.touch #ammoHud{right:auto;left:50%;transform:translateX(-50%);justify-items:center;bottom:calc(10px + var(--sb));grid-auto-flow:column;align-items:center;gap:12px}.touch #ammoText{font-size:42px}
+.touch #minimap{transform:scale(.7);transform-origin:100% 0}.touch #killFeed{top:calc(124px + var(--st))}
+@media (max-width:760px){.pausePanel{grid-template-columns:1fr;gap:26px;align-content:center;padding:20px 0}.pauseNav{grid-template-columns:1fr 1fr}.pauseNav h2,.pauseNav .btn:first-of-type{grid-column:1/-1}.pauseNav .btn{min-width:0;width:100%;padding-inline:12px}#topHud{transform:translateX(-50%) scale(.82);transform-origin:50% 0}}
+@media (max-height:460px){#centerMessage{top:35%}.announceMain.num{font-size:84px}.announceMain{font-size:46px}.announceMeta{font-size:15px}.pausePanel h2{font-size:52px;margin-bottom:8px}#topHud{transform:translateX(-50%) scale(.72);transform-origin:50% 0}#minimap{transform:scale(.62)!important;transform-origin:100% 0}.pauseNav{gap:8px}.settings{gap:8px}}
+#rotate{position:fixed;inset:0;z-index:40;display:none;place-content:center;justify-items:center;gap:16px;background:#090b0f;font-size:22px;text-align:center}#rotate svg{width:72px;fill:none;stroke:#fff;stroke-width:2;animation:turn 1.8s var(--ease) infinite}
+@media (orientation:portrait){.touch #rotate{display:grid}}
+
+@keyframes rise{from{opacity:0;transform:translateY(22px)}}@keyframes pop{from{transform:scale(1.5);opacity:.2}}@keyframes slideIn{from{opacity:0;transform:translateX(24px)}}@keyframes fade{from{opacity:0}}@keyframes flash{from{opacity:.5}}@keyframes grow{from{transform:scaleX(0)}}
+@keyframes splat{from{transform:scale(.2);opacity:0}}@keyframes hit{0%{opacity:1;transform:rotate(45deg) scale(1.35)}100%{opacity:0;transform:rotate(45deg) scale(.8)}}@keyframes pulse{to{opacity:.45}}
+@keyframes edge{from{box-shadow:inset 0 0 50px rgba(227,22,31,.2)}to{box-shadow:inset 0 0 110px rgba(227,22,31,.75)}}@keyframes boom{0%{opacity:0;background:#fff}14%{opacity:1;background:#fff}100%{opacity:0;background:var(--red)}}
+@keyframes barTop{from{transform:translateY(-100%)}}@keyframes barBot{from{transform:translateY(100%)}}@keyframes drop{0%{opacity:0;transform:translateY(0)}10%{opacity:1}100%{opacity:.9;transform:translate(var(--sway,20px),112vh)}}@keyframes turn{0%,30%{transform:rotate(0)}65%,100%{transform:rotate(90deg)}}
+
+/* the replay is a clean shot: no scores, map or ammo over it */
+#hud { transition: opacity 0.2s; }
+body:has(#killCamOverlay.visible) #hud { opacity: 0; }
+/* one message at a time in the middle of the screen */
+#sdCarrierBanner, #bombStatusBox { transition: opacity 0.15s; }
+#hud:has(#centerMessage.visible) :is(#sdCarrierBanner, #bombStatusBox) { opacity: 0; }
+body:has(#killCamOverlay.visible) #touchControls { opacity: 0; }
